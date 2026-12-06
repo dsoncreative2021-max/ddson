@@ -1,0 +1,2280 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>跟芷慧聊天 • 小五學生理財任務</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- 載入 Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- 載入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- 載入 Marked.js 用於解析 Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- 載入 Highlight.js 用於程式碼語法高亮 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        .message-animate { animation: fadeSlideUp 0.25s ease-out forwards; }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .typing-dot { animation: typingBounce 1.4s infinite ease-in-out both; }
+        .typing-dot:nth-child(2) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(3) { animation-delay: -0.16s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        .markdown-body p { margin-bottom: 0.5rem; }
+        .markdown-body p:last-child { margin-bottom: 0; }
+        .markdown-body ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.5rem; }
+        .markdown-body ol { list-style-type: decimal; padding-left: 1.25rem; margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body class="bg-orange-50/40 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200 h-screen flex flex-col overflow-hidden">
+
+    <!-- 隱藏的頭像與表情上傳 Input -->
+    <input type="file" id="avatar-upload-input" accept="image/*" class="hidden">
+    <input type="file" id="defer-expr-upload-input" accept="image/*" class="hidden">
+    <input type="file" id="approve-expr-upload-input" accept="image/*" class="hidden">
+    <input type="file" id="reject-expr-upload-input" accept="image/*" class="hidden">
+
+    <!-- 頂部標題列 -->
+    <header class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-orange-200/70 dark:border-slate-800 px-3 sm:px-4 py-2.5 flex items-center justify-between z-20 shrink-0">
+        <div class="flex items-center space-x-3 min-w-0">
+            <!-- 芷慧頭像圖示 (點擊可更換照片) -->
+            <div id="header-avatar-container" title="點擊更換芷慧頭像照片" class="relative group cursor-pointer w-11 h-11 rounded-full bg-gradient-to-tr from-sky-400 via-blue-500 to-amber-400 p-0.5 shadow-md shadow-sky-500/20 shrink-0">
+                <div id="header-avatar-inner" class="w-full h-full rounded-full overflow-hidden bg-sky-100 dark:bg-slate-800 flex items-center justify-center">
+                    <!-- 預設精緻籃球小五女生 SVG 頭像 -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full object-cover">
+                        <defs>
+                            <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#bae6fd"/>
+                                <stop offset="100%" stop-color="#fed7aa"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="100" height="100" fill="url(#bgGrad)"/>
+                        <!-- 馬尾 -->
+                        <path d="M68 28 Q88 35 84 68 Q76 62 72 45 Z" fill="#291d18"/>
+                        <!-- 校服領子 -->
+                        <path d="M22 95 Q25 72 50 72 Q75 72 78 95 Z" fill="#e0f2fe"/>
+                        <path d="M36 72 L50 85 L64 72 L58 68 L50 76 L42 68 Z" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+                        <!-- 臉部 -->
+                        <circle cx="50" cy="48" r="22" fill="#fde6d8"/>
+                        <!-- 瀏海與頭髮 -->
+                        <path d="M27 46 Q27 20 50 20 Q73 20 73 46 Q68 33 60 35 Q54 27 48 35 Q39 28 33 36 Z" fill="#291d18"/>
+                        <!-- 酷酷墨鏡 -->
+                        <rect x="33" y="42" width="15" height="10" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+                        <rect x="52" y="42" width="15" height="10" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+                        <line x1="48" y1="45" x2="52" y2="45" stroke="#64748b" stroke-width="1.5"/>
+                        <line x1="35" y1="44" x2="41" y2="50" stroke="#38bdf8" stroke-width="1.5" opacity="0.7"/>
+                        <line x1="54" y1="44" x2="60" y2="50" stroke="#fb923c" stroke-width="1.5" opacity="0.7"/>
+                        <!-- 自信微笑 -->
+                        <path d="M44 58 Q50 63 56 58" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+                        <!-- 籃球 -->
+                        <circle cx="75" cy="82" r="15" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5"/>
+                        <path d="M62 76 Q75 82 88 76 M75 67 L75 97 M64 90 Q75 82 86 90" fill="none" stroke="#7c2d12" stroke-width="1.2"/>
+                    </svg>
+                </div>
+                <div class="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                </div>
+            </div>
+
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
+                        芷慧 (小五)
+                    </h1>
+                    <button id="upload-avatar-btn" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 hover:bg-orange-100 text-slate-600 hover:text-orange-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition-colors flex items-center gap-1">
+                        <i data-lucide="image-plus" class="w-3 h-3"></i>
+                        <span>更換頭像</span>
+                    </button>
+                    <button id="upload-approve-btn" title="更換「納入理財預算」時的專屬開心同意表情圖片" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 dark:border-emerald-800 transition-colors flex items-center gap-1">
+                        <i data-lucide="laugh" class="w-3 h-3"></i>
+                        <span>納入表情</span>
+                    </button>
+                    <button id="upload-reject-btn" title="更換「不納入理財預算」時的專屬失落表情圖片" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 dark:text-rose-300 dark:border-rose-800 transition-colors flex items-center gap-1">
+                        <i data-lucide="frown" class="w-3 h-3"></i>
+                        <span>不納入表情</span>
+                    </button>
+                    <button id="upload-defer-btn" title="更換「暫緩執行」時的專屬表情圖片" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 dark:text-amber-300 dark:border-amber-800 transition-colors flex items-center gap-1">
+                        <i data-lucide="smile-plus" class="w-3 h-3"></i>
+                        <span>暫緩表情</span>
+                    </button>
+                </div>
+                <div class="flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span>
+                    <span id="status-text" class="truncate">目標：儲蓄 $3,000 去新西蘭遊學團 🇳🇿</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 選頁切換 (桌面版) -->
+        <div class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700">
+            <button type="button" id="tab-chat-desktop" data-tab="chat" class="tab-switch-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-white dark:bg-slate-700 text-orange-600 dark:text-amber-400 shadow-sm">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                <span>對話聊天</span>
+            </button>
+            <button type="button" id="tab-budget-desktop" data-tab="budget" class="tab-switch-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+                <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+                <span>理財預算表</span>
+                <span id="budget-badge-desktop" class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500 text-white font-bold">1</span>
+            </button>
+        </div>
+
+        <!-- 右側操作按鈕列 -->
+        <div class="flex items-center space-x-1 sm:space-x-2 shrink-0">
+            <button id="theme-toggle-btn" title="切換淺色/深色模式" class="p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-orange-100/60 dark:hover:bg-slate-800 transition-colors">
+                <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+                <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+            </button>
+            <button id="clear-chat-btn" title="清除對話紀錄" class="p-2 rounded-xl text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors">
+                <i data-lucide="trash-2" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 手機版選頁切換列 -->
+    <div class="flex md:hidden bg-white dark:bg-slate-900 border-b border-orange-200/70 dark:border-slate-800 px-3 py-1.5 gap-2 shrink-0">
+        <button type="button" id="tab-chat-mobile" data-tab="chat" class="tab-switch-btn flex-1 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-orange-50 dark:bg-slate-800 text-orange-600 dark:text-amber-400 border border-orange-200 dark:border-slate-700">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+            <span>對話聊天</span>
+        </button>
+        <button type="button" id="tab-budget-mobile" data-tab="budget" class="tab-switch-btn flex-1 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-300">
+            <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+            <span>理財預算表</span>
+            <span id="budget-badge-mobile" class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500 text-white font-bold">1</span>
+        </button>
+    </div>
+
+    <!-- 芷慧理財任務卡 (可收合) -->
+    <div class="bg-amber-50/90 dark:bg-slate-900/95 border-b border-orange-200/70 dark:border-slate-800 px-3 sm:px-4 py-2 shrink-0">
+        <div class="max-w-3xl mx-auto">
+            <button id="toggle-card-btn" type="button" class="w-full flex items-center justify-between text-xs font-bold text-orange-800 dark:text-amber-300 py-1">
+                <span class="flex items-center gap-1.5">
+                    <i data-lucide="clipboard-list" class="w-4 h-4 text-orange-500"></i>
+                    <span>芷慧理財任務卡（一年儲蓄 $3,000 去新西蘭遊學團）</span>
+                </span>
+                <i id="card-chevron" data-lucide="chevron-up" class="w-4 h-4 transition-transform duration-200"></i>
+            </button>
+            <div id="mission-card-panel" class="mt-2 pt-2 border-t border-orange-200/60 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-700 dark:text-slate-300">
+                <div class="bg-white/80 dark:bg-slate-800/80 p-2.5 rounded-xl border border-orange-100 dark:border-slate-700">
+                    <div class="font-bold text-sky-600 dark:text-sky-400 mb-1 flex items-center gap-1">
+                        <i data-lucide="heart" class="w-3.5 h-3.5"></i> 興趣與重視活動
+                    </div>
+                    <p class="leading-relaxed">打籃球、彈結他與朋友夾 band、跟閨蜜逛街、玩遊戲卡。</p>
+                </div>
+                <div class="bg-white/80 dark:bg-slate-800/80 p-2.5 rounded-xl border border-orange-100 dark:border-slate-700">
+                    <div class="font-bold text-rose-600 dark:text-rose-400 mb-1 flex items-center gap-1">
+                        <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> 主要支出與心理
+                    </div>
+                    <p class="leading-relaxed">手搖茶飲與零食、波鞋運動衫、盲盒與遊戲卡（每月都有消費，總想多付費抽更珍貴款式）。</p>
+                </div>
+                <div class="bg-white/80 dark:bg-slate-800/80 p-2.5 rounded-xl border border-orange-100 dark:border-slate-700">
+                    <div class="font-bold text-emerald-600 dark:text-emerald-400 mb-1 flex items-center gap-1">
+                        <i data-lucide="target" class="w-3.5 h-3.5"></i> 理財原則與背景
+                    </div>
+                    <p class="leading-relaxed">不想完全放棄興趣；朋友去哪裡都可以、不一定去主題樂園；現有結他是爸爸留下的，很舊且弦都生鏽，可以的話想買更新更好的；打籃球可以繼續穿運動鞋，但為了有更好表現希望購買籃球鞋；希望自己更進一步，想參加結他班($1000)和籃球班($1000)提升能力。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 選頁一：對話聊天區 -->
+    <main id="chat-container" class="flex-1 overflow-y-auto px-3 sm:px-4 py-4">
+        <div id="messages-wrapper" class="max-w-3xl mx-auto space-y-4">
+            <!-- 芷慧歡迎畫面與快速開始建議 -->
+            <div id="welcome-screen" class="space-y-4">
+                <div class="flex items-start space-x-3 message-animate">
+                    <div class="zhi-hui-avatar w-9 h-9 rounded-full overflow-hidden bg-sky-100 border-2 border-orange-300 dark:border-slate-700 shrink-0 mt-0.5 shadow-sm"></div>
+                    <div class="bg-white dark:bg-slate-900 border border-orange-200/80 dark:border-slate-800 px-4 py-3.5 rounded-2xl rounded-tl-sm shadow-sm text-sm sm:text-base text-slate-800 dark:text-slate-100 space-y-2 max-w-[85%] sm:max-w-[80%]">
+                        <p>嗨！我是芷慧，今年讀小學五年級！🏀🎸</p>
+                        <p>我明年暑假想參加新西蘭遊學團，爸媽要求我在一年內儲蓄 <strong>$3,000</strong>，他們就會資助其餘旅費！</p>
+                        <p>你可以當我的「理財顧問」，幫我把想做的事和開支分類為<strong>「納入理財預算」</strong>、<strong>「不納入理財預算」</strong>或<strong>「暫緩執行」</strong>嗎？快給我一些建議吧！</p>
+                    </div>
+                </div>
+
+                <!-- 快速開始理財顧問對話建議按鈕 -->
+                <div class="pl-0 sm:pl-12 space-y-2">
+                    <p class="text-xs font-bold text-slate-500 dark:text-slate-400">點擊快速開始理財顧問對話(章節1 - 理財預算)：</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button type="button" class="suggestion-btn text-left p-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-orange-50 dark:hover:bg-slate-800 border border-orange-200/80 dark:border-slate-800 shadow-sm transition-all flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">
+                            <i data-lucide="gift" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                            <span>1.購買限量遊戲卡($500)與盲盒($500)</span>
+                        </button>
+                        <button type="button" data-topic="theme-park" class="suggestion-btn text-left p-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-orange-50 dark:hover:bg-slate-800 border border-orange-200/80 dark:border-slate-800 shadow-sm transition-all flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-purple-500 shrink-0"></i>
+                            <span>2. 與朋友到主題樂園</span>
+                        </button>
+                        <button type="button" data-topic="guitar" class="suggestion-btn text-left p-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-orange-50 dark:hover:bg-slate-800 border border-orange-200/80 dark:border-slate-800 shadow-sm transition-all flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">
+                            <i data-lucide="guitar" class="w-4 h-4 text-orange-500 shrink-0"></i>
+                            <span>3.買新結他</span>
+                        </button>
+                        <button type="button" data-topic="basketball-shoes" class="suggestion-btn text-left p-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-orange-50 dark:hover:bg-slate-800 border border-orange-200/80 dark:border-slate-800 shadow-sm transition-all flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">
+                            <i data-lucide="footprints" class="w-4 h-4 text-blue-500 shrink-0"></i>
+                            <span>4. 購買籃球鞋</span>
+                        </button>
+                        <button type="button" data-topic="training-class" class="suggestion-btn text-left p-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-orange-50 dark:hover:bg-slate-800 border border-orange-200/80 dark:border-slate-800 shadow-sm transition-all flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">
+                            <i data-lucide="award" class="w-4 h-4 text-indigo-500 shrink-0"></i>
+                            <span>5.參加訓練班</span>
+                        </button>
+                    </div>
+
+                    <!-- 章節 2：每月收支調整（交通、飲食、購物、其他、捐款） -->
+                    <div id="ch2-section-wrapper" class="pt-3 border-t border-orange-200/60 dark:border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between flex-wrap gap-1">
+                            <p class="text-xs font-bold text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
+                                <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                                <span>開始理財顧問對話（章節 2 - 每月收支調整）</span>
+                                <span id="ch2-lock-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                                    <i data-lucide="lock" class="w-2.5 h-2.5"></i>
+                                    <span id="ch2-lock-text">需先完成章節1 (0/5)</span>
+                                </span>
+                            </p>
+                            <span class="text-[11px] text-slate-400 dark:text-slate-500">原本每月支出 $950 • 僅儲蓄 $50</span>
+                        </div>
+                        <div id="ch2-buttons-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 opacity-60 transition-opacity duration-200">
+                            <button type="button" data-ch2-topic="transport" aria-disabled="true" class="ch2-suggestion-btn text-left p-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-sky-50 dark:hover:bg-slate-800 border border-sky-200/80 dark:border-slate-800 shadow-sm transition-all flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 cursor-not-allowed">
+                                <i data-lucide="train" class="w-4 h-4 text-sky-500 shrink-0"></i>
+                                <span>1. 交通（假日火炭到沙田逛街車費 $80）</span>
+                            </button>
+                            <button type="button" data-ch2-topic="food" aria-disabled="true" class="ch2-suggestion-btn text-left p-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-sky-50 dark:hover:bg-slate-800 border border-sky-200/80 dark:border-slate-800 shadow-sm transition-all flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 cursor-not-allowed">
+                                <i data-lucide="cup-soda" class="w-4 h-4 text-amber-500 shrink-0"></i>
+                                <span>2. 飲食（珍珠奶茶、零食、下午茶 共$340）</span>
+                            </button>
+                            <button type="button" data-ch2-topic="shopping" aria-disabled="true" class="ch2-suggestion-btn text-left p-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-sky-50 dark:hover:bg-slate-800 border border-sky-200/80 dark:border-slate-800 shadow-sm transition-all flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 cursor-not-allowed">
+                                <i data-lucide="shopping-bag" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                                <span>3. 購物（盲盒、文具、服飾、玩具、遊戲 共$460）</span>
+                            </button>
+                            <button type="button" data-ch2-topic="other" aria-disabled="true" class="ch2-suggestion-btn text-left p-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-sky-50 dark:hover:bg-slate-800 border border-sky-200/80 dark:border-slate-800 shadow-sm transition-all flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 cursor-not-allowed">
+                                <i data-lucide="music" class="w-4 h-4 text-indigo-500 shrink-0"></i>
+                                <span>4. 其他（室內運動場館與Band房合租 共$60）</span>
+                            </button>
+                            <button type="button" data-ch2-topic="donation" aria-disabled="true" class="ch2-suggestion-btn text-left p-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-sky-50 dark:hover:bg-slate-800 border border-sky-200/80 dark:border-slate-800 shadow-sm transition-all flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 cursor-not-allowed">
+                                <i data-lucide="heart-handshake" class="w-4 h-4 text-pink-500 shrink-0"></i>
+                                <span>5. 捐款（賣旗 $10）</span>
+                            </button>
+                            <button type="button" id="generate-monthly-sheet-btn" class="text-left p-3 rounded-xl bg-gradient-to-r from-[#175878] to-sky-600 hover:from-[#124660] hover:to-sky-700 text-white shadow-sm transition-all flex items-center gap-2.5 text-xs sm:text-sm font-bold">
+                                <i data-lucide="table-properties" class="w-4 h-4 text-white shrink-0"></i>
+                                <span>查看章節2每月收支表</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 選頁二：納入理財預算表 -->
+    <section id="budget-view" class="hidden flex-1 overflow-y-auto px-3 sm:px-4 py-4">
+        <div class="max-w-3xl mx-auto space-y-4">
+            <!-- 芷慧對理財預算的整體評價表情卡片 -->
+            <div id="overall-evaluation-card" class="rounded-2xl border border-orange-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-md flex flex-col sm:flex-row items-center gap-4">
+                <div id="overall-eval-avatar" class="w-36 h-24 sm:w-44 sm:h-28 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-50">
+                    <!-- 動態渲染整體評價表情 -->
+                </div>
+                <div class="flex-1 text-center sm:text-left space-y-1.5">
+                    <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+                        <span id="overall-eval-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">整體評價</span>
+                        <h3 id="overall-eval-title" class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">理財預算及每月收支最終評價</h3>
+                    </div>
+                    <p id="overall-eval-desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        完成「章節 1 理財預算」與「章節 2 每月收支表調整」後，芷慧會根據一年累積儲蓄是否達標，以及節約幅度是否合理（會不會太嚴格不能執行），給出最終評價與專屬表情！
+                    </p>
+                </div>
+            </div>
+
+            <!-- 短、中、長期目標自動歸類「理財預算」總結表格 -->
+            <div class="rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-700 shadow-md bg-white dark:bg-slate-900">
+                <div class="bg-[#175878] text-white px-4 py-3 flex items-center justify-between">
+                    <h2 class="text-lg sm:text-xl font-extrabold tracking-wide">理財預算</h2>
+                    <span class="text-xs text-sky-100 font-medium">依金額自動歸類短、中、長期目標</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm sm:text-base">
+                        <thead>
+                            <tr class="bg-[#cfd6dc] dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold border-b border-white dark:border-slate-700">
+                                <th class="py-2.5 px-3 sm:px-4 border-r border-white dark:border-slate-700 w-1/3">完成月份</th>
+                                <th class="py-2.5 px-3 sm:px-4 border-r border-white dark:border-slate-700 w-5/12">項目</th>
+                                <th class="py-2.5 px-3 sm:px-4 w-1/4">預算</th>
+                            </tr>
+                        </thead>
+                        <tbody id="goal-summary-tbody" class="divide-y divide-white dark:divide-slate-800">
+                            <!-- 動態渲染短期、中期、長期與總預算 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 章節 2：每月收支表（交通、飲食、購物、其他、捐款與儲蓄自動計算） -->
+            <div class="rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-700 shadow-md bg-white dark:bg-slate-900">
+                <div class="bg-[#175878] text-white px-4 py-3 flex items-center justify-between flex-wrap gap-2">
+                    <h2 class="text-lg sm:text-xl font-extrabold tracking-wide">每月收支表（章節 2）</h2>
+                    <span id="monthly-savings-status-badge" class="text-xs px-2.5 py-1 rounded-full bg-white/15 text-sky-100 font-semibold">原本一年僅儲蓄 $600，需調整開支</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <tbody id="monthly-sheet-tbody" class="divide-y divide-white dark:divide-slate-800">
+                            <!-- 動態渲染每月收支明細與一年累積儲蓄 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 總覽卡片 -->
+            <div class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white p-5 rounded-2xl shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <p class="text-xs font-medium text-emerald-100">芷慧的新西蘭遊學團理財規劃</p>
+                    <h2 class="text-lg sm:text-xl font-bold mt-0.5">已納入理財預算總額</h2>
+                    <p class="text-xs text-emerald-100 mt-1">一年儲蓄目標：$3,000（平均每月需儲蓄 $250）</p>
+                </div>
+                <div class="bg-white/20 backdrop-blur-sm px-4 py-2.5 rounded-xl text-right">
+                    <span class="text-xs block text-emerald-50">目前每月預算支出</span>
+                    <span id="total-budget-amount" class="text-2xl font-extrabold">$250</span>
+                </div>
+            </div>
+
+            <!-- 新增理財預算項目表單 -->
+            <form id="add-budget-form" class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-orange-500"></i>
+                    <span>新增「納入理財預算」項目</span>
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input type="text" id="budget-item-name" required placeholder="項目名稱（例如：週末夾 band 租場）" class="sm:col-span-2 px-3 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-orange-400 focus:bg-white dark:focus:bg-slate-900 focus:outline-none">
+                    <input type="number" id="budget-item-amount" required min="0" placeholder="預算金額 ($)" class="px-3 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-orange-400 focus:bg-white dark:focus:bg-slate-900 focus:outline-none">
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <input type="text" id="budget-item-note" placeholder="顧問備註（選填）" class="flex-1 px-3 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-orange-400 focus:bg-white dark:focus:bg-slate-900 focus:outline-none">
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shrink-0 shadow-sm">
+                        加入預算清單
+                    </button>
+                </div>
+            </form>
+
+            <!-- 已納入理財預算清單 -->
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                        <i data-lucide="list-checks" class="w-4 h-4 text-emerald-500"></i>
+                        <span>目前納入理財預算清單</span>
+                    </h3>
+                    <span id="budget-count-label" class="text-xs text-slate-500 dark:text-slate-400">共 1 項</span>
+                </div>
+                <div id="budget-list-container" class="space-y-2.5">
+                    <!-- 動態渲染預算項目 -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 底部輸入區域 -->
+    <footer id="chat-footer" class="bg-white dark:bg-slate-900 border-t border-orange-200/70 dark:border-slate-800 p-3 sm:p-4 shrink-0">
+        <div class="max-w-3xl mx-auto space-y-2.5">
+            <!-- 理財分類快捷選項 -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                <span class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 shrink-0">顧問分類標籤：</span>
+                <!-- 預設分類標籤群組 -->
+                <div id="default-category-chips" class="flex items-center gap-2 shrink-0">
+                    <button type="button" data-category="納入理財預算" data-expr="approve" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 dark:border-emerald-800 transition-colors">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                        <span>納入理財預算</span>
+                    </button>
+                    <button type="button" data-category="不納入理財預算" data-expr="reject" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 dark:text-rose-300 dark:border-rose-800 transition-colors">
+                        <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                        <span>不納入理財預算</span>
+                    </button>
+                    <button type="button" data-category="暫緩執行" data-expr="defer" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 dark:text-amber-300 dark:border-amber-800 transition-colors">
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                        <span>暫緩執行</span>
+                    </button>
+                </div>
+                <!-- 主題樂園專屬分類標籤群組 -->
+                <div id="theme-park-category-chips" class="hidden flex items-center gap-2 shrink-0">
+                    <button type="button" data-category="納入到迪士尼樂園玩樂($500)" data-expr="approve" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 dark:border-emerald-800 transition-colors">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>納入到迪士尼樂園玩樂($500)</span>
+                    </button>
+                    <button type="button" data-category="納入到海洋公園玩樂($300)" data-expr="approve" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 dark:bg-sky-950/60 dark:hover:bg-sky-900/60 dark:text-sky-300 dark:border-sky-800 transition-colors">
+                        <i data-lucide="waves" class="w-3.5 h-3.5"></i>
+                        <span>納入到海洋公園玩樂($300)</span>
+                    </button>
+                    <button type="button" data-category="兩個暫緩執行" data-expr="defer" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 dark:text-amber-300 dark:border-amber-800 transition-colors">
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                        <span>兩個暫緩執行</span>
+                    </button>
+                    <button type="button" data-category="兩個都不納入理財預算" data-expr="reject" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 dark:text-rose-300 dark:border-rose-800 transition-colors">
+                        <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                        <span>兩個都不納入理財預算</span>
+                    </button>
+                </div>
+                <!-- 買新結他專屬分類標籤群組 -->
+                <div id="guitar-category-chips" class="hidden flex items-center gap-2 shrink-0">
+                    <button type="button" data-category="納入理財預算 - 買新結他(一般品牌 $500)" data-expr="approve" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 dark:border-emerald-800 transition-colors">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                        <span>納入理財預算 - 買新結他(一般品牌 $500)</span>
+                    </button>
+                    <button type="button" data-category="納入理財預算 - 買新結他(高級品牌 音質更好$1200)" data-expr="approve" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 dark:bg-teal-950/60 dark:hover:bg-teal-900/60 dark:text-teal-300 dark:border-teal-800 transition-colors">
+                        <i data-lucide="music" class="w-3.5 h-3.5"></i>
+                        <span>納入理財預算 - 買新結他(高級品牌 音質更好$1200)</span>
+                    </button>
+                    <button type="button" data-category="暫緩執行 先維修結他弦線($100)" data-expr="defer" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 dark:text-amber-300 dark:border-amber-800 transition-colors">
+                        <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
+                        <span>暫緩執行 先維修結他弦線($100)</span>
+                    </button>
+                    <button type="button" data-category="不納入理財預算, 維修結他弦線($100)直至結他完全損壞" data-expr="reject" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 dark:text-rose-300 dark:border-rose-800 transition-colors">
+                        <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                        <span>不納入理財預算, 維修結他弦線($100)直至結他完全損壞</span>
+                    </button>
+                </div>
+                <!-- 購買籃球鞋專屬分類標籤群組 -->
+                <div id="basketball-shoes-category-chips" class="hidden flex items-center gap-2 shrink-0">
+                    <button type="button" data-category="納入理財預算 -購買籃球鞋($500)" data-expr="approve" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 dark:border-emerald-800 transition-colors">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                        <span>納入理財預算 -購買籃球鞋($500)</span>
+                    </button>
+                    <button type="button" data-category="納入理財預算 -購買款式更美的籃球鞋($1200)" data-expr="approve" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 dark:bg-teal-950/60 dark:hover:bg-teal-900/60 dark:text-teal-300 dark:border-teal-800 transition-colors">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>納入理財預算 -購買款式更美的籃球鞋($1200)</span>
+                    </button>
+                    <button type="button" data-category="不納入理財預算" data-expr="reject" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 dark:text-rose-300 dark:border-rose-800 transition-colors">
+                        <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                        <span>不納入理財預算</span>
+                    </button>
+                    <button type="button" data-category="暫緩執行" data-expr="defer" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 dark:text-amber-300 dark:border-amber-800 transition-colors">
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                        <span>暫緩執行</span>
+                    </button>
+                </div>
+                <!-- 參加訓練班專屬分類標籤群組 -->
+                <div id="training-class-category-chips" class="hidden flex items-center gap-2 shrink-0">
+                    <button type="button" data-category="兩個都納入理財預算(共$2000)" data-expr="approve" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 dark:border-emerald-800 transition-colors">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                        <span>兩個都納入理財預算(共$2000)</span>
+                    </button>
+                    <button type="button" data-category="先納入其中一個($1000),暫緩一個" data-expr="approve" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 dark:bg-teal-950/60 dark:hover:bg-teal-900/60 dark:text-teal-300 dark:border-teal-800 transition-colors">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                        <span>先納入其中一個($1000),暫緩一個</span>
+                    </button>
+                    <button type="button" data-category="納入一個,($1000),不納入另一個" data-expr="defer" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 dark:bg-sky-950/60 dark:hover:bg-sky-900/60 dark:text-sky-300 dark:border-sky-800 transition-colors">
+                        <i data-lucide="scale" class="w-3.5 h-3.5"></i>
+                        <span>納入一個,($1000),不納入另一個</span>
+                    </button>
+                    <button type="button" data-category="兩個都不納入" data-expr="reject" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 dark:text-rose-300 dark:border-rose-800 transition-colors">
+                        <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                        <span>兩個都不納入</span>
+                    </button>
+                    <button type="button" data-category="兩個都暫緩" data-expr="defer" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 dark:text-amber-300 dark:border-amber-800 transition-colors">
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                        <span>兩個都暫緩</span>
+                    </button>
+                </div>
+                <!-- 章節 2：1. 交通專屬分類標籤群組 -->
+                <div id="ch2-transport-chips" class="hidden flex items-center gap-2 shrink-0">
+                    <button type="button" data-category="交通：維持假日火炭到沙田逛街($80)" data-expr="approve" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 transition-colors">
+                        <span>維持車費($80)</span>
+                    </button>
+                    <button type="button" data-category="交通：減少逛街次數或租用共享單車(減至$40)" data-expr="defer" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800 transition-colors">
+                        <span>減少逛街次數/租用共享單車(減至$40)</span>
+                    </button>
+                    <button type="button" data-category="交通：改在火炭附近公園相聚 或步行至沙田 (減至$0)" data-expr="reject" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800 transition-colors">
+                        <span>改在火炭附近公園相聚 或步行至沙田 (減至$0)</span>
+                    </button>
+                </div>
+                <!-- 章節 2：2. 飲食專屬分類標籤群組 -->
+                <div id="ch2-food-chips" class="hidden flex items-center gap-2 shrink-0">
+                    <button type="button" data-category="飲食：維持全部茶飲零食下午茶($340)" data-expr="approve" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 transition-colors">
+                        <span>維持全部($340)</span>
+                    </button>
+                    <button type="button" data-category="飲食：減半手搖飲品與零食下午茶(減至$170)" data-expr="defer" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800 transition-colors">
+                        <span>減半飲料零食與下午茶(減至$170)</span>
+                    </button>
+                    <button type="button" data-category="飲食：全都不必要(大幅減至$0)" data-expr="reject" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800 transition-colors">
+                        <span>全都不必要(大幅減至$0)</span>
+                    </button>
+                    <button type="button" data-category="飲食：自備水壺與家裡茶點(大幅減至$60)" data-expr="reject" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800 transition-colors">
+                        <span>自備水壺與茶點(大幅減至$60)</span>
+                    </button>
+                </div>
+                <!-- 章節 2：3. 購物專屬分類標籤群組 -->
+                <div id="ch2-shopping-chips" class="hidden flex items-center gap-2 shrink-0">
+                    <button type="button" data-category="購物：維持盲盒服飾玩具遊戲等全部開支($460)" data-expr="approve" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 transition-colors">
+                        <span>維持全部購物($460)</span>
+                    </button>
+                    <button type="button" data-category="購物：只保留必要文具與少量服飾(減至$140)" data-expr="defer" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800 transition-colors">
+                        <span>停買盲盒玩具遊戲、只留文具服飾(減至$140)</span>
+                    </button>
+                    <button type="button" data-category="購物：只買必要文具(大幅減至$40)" data-expr="reject" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800 transition-colors">
+                        <span>只買必要文具(大幅減至$40)</span>
+                    </button>
+                    <button type="button" data-category="購物：全都不必要(大幅減至$0)" data-expr="reject" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800 transition-colors">
+                        <span>全都不必要(大幅減至$0)</span>
+                    </button>
+                </div>
+                <!-- 章節 2：4. 其他專屬分類標籤群組 -->
+                <div id="ch2-other-chips" class="hidden flex items-center gap-2 shrink-0">
+                    <button type="button" data-category="其他：保留室內運動場館與Band房合租($60)" data-expr="approve" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 transition-colors">
+                        <span>保留運動場館與Band房合租($60)</span>
+                    </button>
+                    <button type="button" data-category="其他：只保留其中一項場地合租(減至$30)" data-expr="defer" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800 transition-colors">
+                        <span>減半合租次數(減至$30)</span>
+                    </button>
+                    <button type="button" data-category="其他：取消活動(減至$0)" data-expr="reject" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800 transition-colors">
+                        <span>取消活動(減至$0)</span>
+                    </button>
+                </div>
+                <!-- 章節 2：5. 捐款專屬分類標籤群組 -->
+                <div id="ch2-donation-chips" class="hidden flex items-center gap-2 shrink-0">
+                    <button type="button" data-category="捐款：保留每月賣旗善款($10)" data-expr="approve" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 transition-colors">
+                        <span>保留每月賣旗捐款($10)</span>
+                    </button>
+                    <button type="button" data-category="捐款：改為參與義工服務代替金錢捐款($0)" data-expr="defer" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800 transition-colors">
+                        <span>改當義工代替捐款($0)</span>
+                    </button>
+                    <button type="button" data-category="捐款：暫停賣旗捐款($0)" data-expr="reject" class="category-chip shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800 transition-colors">
+                        <span>暫停賣旗捐款($0)</span>
+                    </button>
+                </div>
+                <button type="button" id="return-category-btn" data-category="完成" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white border border-orange-600 shadow-sm transition-colors">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                    <span>完成</span>
+                </button>
+            </div>
+
+            <!-- 最終選項紀錄顯示列 -->
+            <div id="final-decision-bar" class="hidden flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <i data-lucide="bookmark-check" class="w-3.5 h-3.5 text-orange-500 shrink-0"></i>
+                    <span class="text-slate-500 dark:text-slate-400 shrink-0">已紀錄最終選項：</span>
+                    <span id="final-decision-badge" class="px-2 py-0.5 rounded-full font-bold text-[11px] shrink-0"></span>
+                    <span id="final-decision-detail" class="text-slate-700 dark:text-slate-200 truncate"></span>
+                </div>
+                <span id="final-decision-count" class="text-[11px] text-slate-400 dark:text-slate-500 shrink-0"></span>
+            </div>
+
+            <!-- 訊息輸入框與發送按鈕 -->
+            <div class="relative flex items-end gap-2 bg-slate-100 dark:bg-slate-800 rounded-2xl p-2 border border-transparent focus-within:border-orange-400 dark:focus-within:border-orange-500 focus-within:bg-white dark:focus-within:bg-slate-900 transition-all shadow-inner">
+                <textarea id="message-input" rows="1" placeholder="扮演同學理財顧問，給芷慧建議吧... (Enter 發送，Shift + Enter 換行)" class="w-full bg-transparent text-sm sm:text-base text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 resize-none focus:outline-none px-2 py-1.5 max-h-36 leading-relaxed"></textarea>
+                <button id="send-btn" disabled title="發送訊息" class="p-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white disabled:text-slate-500 transition-colors shrink-0 shadow-sm">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 自訂清除對話確認視窗 (取代 alert/confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4 message-animate">
+            <div class="flex items-center space-x-3 text-rose-600 dark:text-rose-400">
+                <div class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-bold text-base text-slate-900 dark:text-white">清除所有對話紀錄？</h3>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                確定要清除目前與芷慧的對話紀錄嗎？此動作無法復原，但已納入理財預算表的項目會繼續保留。
+            </p>
+            <div class="flex justify-end space-x-2 pt-2">
+                <button id="cancel-clear-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    取消
+                </button>
+                <button id="confirm-clear-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 text-white hover:bg-rose-700 transition-colors shadow-sm">
+                    確定清除
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全域提示訊息 Toast -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-800 dark:bg-slate-700 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 flex items-center gap-1.5">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-msg">已複製到剪貼簿</span>
+    </div>
+
+    <script>
+        // 安全初始化 Lucide 圖示與 Marked 設定
+        function renderIcons() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        }
+        renderIcons();
+
+        if (typeof marked !== 'undefined') {
+            marked.setOptions({
+                breaks: true, // 支援單行換行
+                gfm: true,    // 支援 GitHub Flavored Markdown
+                highlight: function(code, lang) {
+                    if (typeof hljs !== 'undefined') {
+                        if (lang && hljs.getLanguage(lang)) {
+                            return hljs.highlight(code, { language: lang }).value;
+                        }
+                        return hljs.highlightAuto(code).value;
+                    }
+                    return code;
+                }
+            });
+        }
+
+        // DOM 元素參照
+        const htmlEl = document.documentElement;
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+        const clearChatBtn = document.getElementById('clear-chat-btn');
+        const confirmModal = document.getElementById('confirm-modal');
+        const cancelClearBtn = document.getElementById('cancel-clear-btn');
+        const confirmClearBtn = document.getElementById('confirm-clear-btn');
+        const chatContainer = document.getElementById('chat-container');
+        const messagesWrapper = document.getElementById('messages-wrapper');
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const messageInput = document.getElementById('message-input');
+        const sendBtn = document.getElementById('send-btn');
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+        const suggestionBtns = document.querySelectorAll('.suggestion-btn');
+        const defaultCategoryChips = document.getElementById('default-category-chips');
+        const themeParkCategoryChips = document.getElementById('theme-park-category-chips');
+        const guitarCategoryChips = document.getElementById('guitar-category-chips');
+        const basketballShoesCategoryChips = document.getElementById('basketball-shoes-category-chips');
+        const trainingClassCategoryChips = document.getElementById('training-class-category-chips');
+        const ch2TransportChips = document.getElementById('ch2-transport-chips');
+        const ch2FoodChips = document.getElementById('ch2-food-chips');
+        const ch2ShoppingChips = document.getElementById('ch2-shopping-chips');
+        const ch2OtherChips = document.getElementById('ch2-other-chips');
+        const ch2DonationChips = document.getElementById('ch2-donation-chips');
+        const ch2SuggestionBtns = document.querySelectorAll('.ch2-suggestion-btn');
+        const ch2ButtonsGrid = document.getElementById('ch2-buttons-grid');
+        const ch2LockBadge = document.getElementById('ch2-lock-badge');
+        const ch2LockText = document.getElementById('ch2-lock-text');
+        const generateMonthlySheetBtn = document.getElementById('generate-monthly-sheet-btn');
+        const monthlySheetTbody = document.getElementById('monthly-sheet-tbody');
+        const monthlySavingsStatusBadge = document.getElementById('monthly-savings-status-badge');
+        const categoryChips = document.querySelectorAll('.category-chip');
+        const returnCategoryBtn = document.getElementById('return-category-btn');
+        const finalDecisionBar = document.getElementById('final-decision-bar');
+        const finalDecisionBadge = document.getElementById('final-decision-badge');
+        const finalDecisionDetail = document.getElementById('final-decision-detail');
+        const finalDecisionCount = document.getElementById('final-decision-count');
+        const toastEl = document.getElementById('toast');
+        const toastMsg = document.getElementById('toast-msg');
+        
+        // 頭像與任務卡相關 DOM
+        const avatarUploadInput = document.getElementById('avatar-upload-input');
+        const deferExprUploadInput = document.getElementById('defer-expr-upload-input');
+        const approveExprUploadInput = document.getElementById('approve-expr-upload-input');
+        const rejectExprUploadInput = document.getElementById('reject-expr-upload-input');
+        const headerAvatarContainer = document.getElementById('header-avatar-container');
+        const headerAvatarInner = document.getElementById('header-avatar-inner');
+        const uploadAvatarBtn = document.getElementById('upload-avatar-btn');
+        const uploadDeferBtn = document.getElementById('upload-defer-btn');
+        const uploadApproveBtn = document.getElementById('upload-approve-btn');
+        const uploadRejectBtn = document.getElementById('upload-reject-btn');
+        const toggleCardBtn = document.getElementById('toggle-card-btn');
+        const missionCardPanel = document.getElementById('mission-card-panel');
+        const cardChevron = document.getElementById('card-chevron');
+
+        // 選頁與理財預算表相關 DOM
+        const tabSwitchBtns = document.querySelectorAll('.tab-switch-btn');
+        const budgetView = document.getElementById('budget-view');
+        const chatFooter = document.getElementById('chat-footer');
+        const budgetListContainer = document.getElementById('budget-list-container');
+        const goalSummaryTbody = document.getElementById('goal-summary-tbody');
+        const totalBudgetAmountEl = document.getElementById('total-budget-amount');
+        const budgetCountLabel = document.getElementById('budget-count-label');
+        const budgetBadgeDesktop = document.getElementById('budget-badge-desktop');
+        const budgetBadgeMobile = document.getElementById('budget-badge-mobile');
+        const addBudgetForm = document.getElementById('add-budget-form');
+        const budgetItemNameInput = document.getElementById('budget-item-name');
+        const budgetItemAmountInput = document.getElementById('budget-item-amount');
+        const budgetItemNoteInput = document.getElementById('budget-item-note');
+
+        // 應用程式狀態
+        let chatHistory = []; // 儲存對話歷史紀錄供 Gemini API 上下文使用
+        let isGenerating = false;
+        let isCardExpanded = true;
+        let activeTab = 'chat';
+        let triggeredCategoryByButton = null; // 追蹤是否透過按下「納入理財預算」、「不納入理財預算」或「暫緩執行」按鈕觸發 ('approve' | 'reject' | 'defer' | null)
+        let lastSelectedCategoryLabel = null; // 追蹤最近一次選擇的顧問分類標籤
+        let lastSelectedTopicDetail = ''; // 追蹤最近一次討論的項目內容
+        let finalDecisionRecords = []; // 紀錄下每次的最終選項
+        let usedSuggestionIndices = new Set(); // 追蹤已經真正「完成分類紀錄」的快速開始對話選項索引
+        let activeSuggestionIndex = null; // 追蹤目前正在討論、尚未按下顧問分類標籤完成決定的選項索引
+        let usedCh2Indices = new Set(); // 追蹤章節 2 已完成的選項索引
+        let activeCh2Index = null; // 追蹤目前章節 2 正在討論的選項索引
+        let currentAvatarHTML = headerAvatarInner.innerHTML; // 保存目前頭像 (預設 SVG 或使用者上傳的 <img>)
+
+        // 章節 2：每月收支表狀態（預設零用錢 $1,000，原始支出共 $950，原本每月僅儲蓄 $50 / 一年 $600）
+        const initialMonthlyExpenses = {
+            transport: { label: '交通', detail: '假日火炭到沙田逛街的車費', amount: 80, original: 80 },
+            food: { label: '飲食', detail: '珍珠奶茶($160)、零食($80)、下午茶($100)', amount: 340, original: 340 },
+            shopping: { label: '購物', detail: '抽新款盲盒($100)、新文具($40)、新服飾($120)、玩具($120)、購買遊戲卡($80)', amount: 460, original: 460 },
+            other: { label: '其他', detail: '室內運動場館合租($30)、Band房租用合租($30)', amount: 60, original: 60 },
+            donation: { label: '捐款', detail: '賣旗', amount: 10, original: 10 }
+        };
+        let monthlyExpenses = JSON.parse(JSON.stringify(initialMonthlyExpenses));
+
+        // 預設「暫緩執行」認真點頭、表示理解表情
+        let customDeferImgSrc = null;
+        function getDeferExpressionHTML() {
+            if (customDeferImgSrc) {
+                return `<img src="${customDeferImgSrc}" alt="芷慧表示理解的表情" class="w-full h-full object-cover">`;
+            }
+            return `
+                <svg viewBox="0 0 240 160" class="w-full h-full object-cover">
+                    <rect width="240" height="160" fill="#ffffff"/>
+                    <!-- 側邊單馬尾 -->
+                    <path d="M168 38 Q208 55 196 148 Q178 135 174 85 Z" fill="#231815"/>
+                    <path d="M174 52 Q198 70 190 142" fill="none" stroke="#4a352f" stroke-width="2" opacity="0.6"/>
+                    <!-- 校服與深藍領口、校徽 -->
+                    <path d="M35 160 Q45 124 120 124 Q195 124 205 160 Z" fill="#dbeafe"/>
+                    <path d="M78 124 L120 156 L162 124 L148 116 L120 142 L92 116 Z" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="2"/>
+                    <!-- 校徽細節 -->
+                    <path d="M154 138 L174 138 L174 154 L164 160 L154 154 Z" fill="#1e3a8a" stroke="#f8fafc" stroke-width="1"/>
+                    <text x="164" y="150" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="bold">華</text>
+                    <!-- 頸部陰影 -->
+                    <path d="M104 102 L104 130 L136 130 L136 102 Z" fill="#f3cbb8"/>
+                    <path d="M104 104 Q120 118 136 104 L136 116 Q120 126 104 116 Z" fill="#d9a58f" opacity="0.7"/>
+                    <!-- 臉部輪廓 -->
+                    <path d="M76 58 Q76 18 120 18 Q164 18 164 58 Q164 96 120 112 Q76 96 76 58 Z" fill="#fde6d8" stroke="#3b2820" stroke-width="1.5"/>
+                    <!-- 兩側粉紅腮紅 -->
+                    <ellipse cx="90" cy="79" rx="11" ry="6" fill="#fb7185" opacity="0.45"/>
+                    <ellipse cx="150" cy="79" rx="11" ry="6" fill="#fb7185" opacity="0.45"/>
+                    <!-- 開心上揚的眉毛 -->
+                    <path d="M84 51 Q96 44 108 50" fill="none" stroke="#231815" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M156 51 Q144 44 132 50" fill="none" stroke="#231815" stroke-width="2.6" stroke-linecap="round"/>
+                    <!-- 閃亮亮的大眼睛 -->
+                    <ellipse cx="96" cy="63" rx="11.5" ry="8.5" fill="#ffffff" stroke="#231815" stroke-width="1.8"/>
+                    <circle cx="96" cy="63" r="6.5" fill="#92400e"/>
+                    <circle cx="96" cy="63" r="3.2" fill="#1c1917"/>
+                    <circle cx="93" cy="60.5" r="2.5" fill="#ffffff"/>
+                    <circle cx="99" cy="65.5" r="1.3" fill="#ffffff"/>
+
+                    <ellipse cx="144" cy="63" rx="11.5" ry="8.5" fill="#ffffff" stroke="#231815" stroke-width="1.8"/>
+                    <circle cx="144" cy="63" r="6.5" fill="#92400e"/>
+                    <circle cx="144" cy="63" r="3.2" fill="#1c1917"/>
+                    <circle cx="141" cy="60.5" r="2.5" fill="#ffffff"/>
+                    <circle cx="147" cy="65.5" r="1.3" fill="#ffffff"/>
+                    <!-- 鼻樑與燦爛張嘴笑容 -->
+                    <path d="M120 69 L118 80 L122 81" fill="none" stroke="#b5836d" stroke-width="1.4" stroke-linecap="round"/>
+                    <path d="M107 88 Q120 105 133 88 Q120 91 107 88 Z" fill="#f43f5e" stroke="#9a3412" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M110 89 Q120 92 130 89 L128 92 Q120 93 112 92 Z" fill="#ffffff"/>
+                    <!-- 頭髮與齊瀏海、兩側髮絲 -->
+                    <path d="M72 68 Q68 12 120 12 Q172 12 168 68 Q162 42 152 46 Q142 28 134 48 Q124 28 118 48 Q108 28 100 48 Q90 32 82 48 Z" fill="#231815"/>
+                    <path d="M76 58 Q70 86 78 108" fill="none" stroke="#231815" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M164 58 Q170 86 162 108" fill="none" stroke="#231815" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+            `;
+        }
+
+        // 預設「納入理財預算」開心同意、閃亮笑容表情
+        let customApproveImgSrc = null;
+        function getApproveExpressionHTML() {
+            if (customApproveImgSrc) {
+                return `<img src="${customApproveImgSrc}" alt="芷慧表示開心同意的表情" class="w-full h-full object-cover">`;
+            }
+            return `
+                <svg viewBox="0 0 240 160" class="w-full h-full object-cover">
+                    <rect width="240" height="160" fill="#ecfdf5"/>
+                    <!-- 開心閃亮星星裝飾 -->
+                    <path d="M42 32 L45 40 L53 43 L45 46 L42 54 L39 46 L31 43 L39 40 Z" fill="#fbbf24"/>
+                    <path d="M198 28 L200 34 L206 36 L200 38 L198 44 L196 38 L190 36 L196 34 Z" fill="#34d399"/>
+                    <circle cx="56" cy="68" r="3" fill="#fb923c" opacity="0.7"/>
+                    <circle cx="188" cy="72" r="3.5" fill="#fbbf24" opacity="0.8"/>
+                    <!-- 側邊單馬尾 -->
+                    <path d="M168 38 Q208 55 196 148 Q178 135 174 85 Z" fill="#231815"/>
+                    <path d="M174 52 Q198 70 190 142" fill="none" stroke="#4a352f" stroke-width="2" opacity="0.6"/>
+                    <!-- 校服與深藍領口 -->
+                    <path d="M35 160 Q45 124 120 124 Q195 124 205 160 Z" fill="#dbeafe"/>
+                    <path d="M78 124 L120 156 L162 124 L148 116 L120 142 L92 116 Z" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="2"/>
+                    <!-- 頸部 -->
+                    <path d="M104 102 L104 130 L136 130 L136 102 Z" fill="#f3cbb8"/>
+                    <!-- 臉部輪廓 -->
+                    <path d="M76 58 Q76 18 120 18 Q164 18 164 58 Q164 96 120 112 Q76 96 76 58 Z" fill="#fde6d8" stroke="#3b2820" stroke-width="1.5"/>
+                    <!-- 兩側粉紅腮紅 -->
+                    <ellipse cx="89" cy="78" rx="12" ry="6.5" fill="#fb7185" opacity="0.55"/>
+                    <ellipse cx="151" cy="78" rx="12" ry="6.5" fill="#fb7185" opacity="0.55"/>
+                    <!-- 彎彎笑眼（超級開心） -->
+                    <path d="M85 64 Q96 52 107 64" fill="none" stroke="#231815" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M133 64 Q144 52 155 64" fill="none" stroke="#231815" stroke-width="3" stroke-linecap="round"/>
+                    <!-- 上揚眉毛 -->
+                    <path d="M84 48 Q96 41 108 47" fill="none" stroke="#231815" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M156 48 Q144 41 132 47" fill="none" stroke="#231815" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- 燦爛大笑嘴巴 -->
+                    <path d="M104 84 Q120 108 136 84 Q120 88 104 84 Z" fill="#f43f5e" stroke="#9a3412" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M108 86 Q120 90 132 86 L130 90 Q120 91 110 90 Z" fill="#ffffff"/>
+                    <!-- 頭髮與齊瀏海 -->
+                    <path d="M72 68 Q68 12 120 12 Q172 12 168 68 Q162 42 152 46 Q142 28 134 48 Q124 28 118 48 Q108 28 100 48 Q90 32 82 48 Z" fill="#231815"/>
+                </svg>
+            `;
+        }
+
+        // 「預算超負荷」驚訝流汗表情 SVG（當納入過多高消費項目、總預算過高時顯示）
+        function getOverBudgetExpressionHTML() {
+            return `
+                <svg viewBox="0 0 240 160" class="w-full h-full object-cover">
+                    <rect width="240" height="160" fill="#fffbeb"/>
+                    <!-- 側邊單馬尾 -->
+                    <path d="M168 38 Q208 55 196 148 Q178 135 174 85 Z" fill="#231815"/>
+                    <!-- 校服與深藍領口 -->
+                    <path d="M35 160 Q45 124 120 124 Q195 124 205 160 Z" fill="#dbeafe"/>
+                    <path d="M78 124 L120 156 L162 124 L148 116 L120 142 L92 116 Z" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="2"/>
+                    <!-- 頸部 -->
+                    <path d="M104 102 L104 130 L136 130 L136 102 Z" fill="#f3cbb8"/>
+                    <!-- 臉部輪廓 -->
+                    <path d="M76 58 Q76 18 120 18 Q164 18 164 58 Q164 96 120 112 Q76 96 76 58 Z" fill="#fde6d8" stroke="#3b2820" stroke-width="1.5"/>
+                    <!-- 額頭冷汗滴 -->
+                    <path d="M153 38 Q158 47 153 52 Q148 47 153 38 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>
+                    <path d="M162 46 Q165 52 162 56 Q159 52 162 46 Z" fill="#38bdf8"/>
+                    <!-- 驚訝挑高的八字眉 -->
+                    <path d="M84 48 Q96 42 108 50" fill="none" stroke="#231815" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M156 48 Q144 42 132 50" fill="none" stroke="#231815" stroke-width="2.6" stroke-linecap="round"/>
+                    <!-- 驚訝睜大的圓眼睛 -->
+                    <circle cx="96" cy="63" r="9.5" fill="#ffffff" stroke="#231815" stroke-width="1.8"/>
+                    <circle cx="96" cy="63" r="4.2" fill="#92400e"/>
+                    <circle cx="94" cy="61" r="1.8" fill="#ffffff"/>
+                    <circle cx="144" cy="63" r="9.5" fill="#ffffff" stroke="#231815" stroke-width="1.8"/>
+                    <circle cx="144" cy="63" r="4.2" fill="#92400e"/>
+                    <circle cx="142" cy="61" r="1.8" fill="#ffffff"/>
+                    <!-- 驚訝張開的波浪小嘴 -->
+                    <ellipse cx="120" cy="93" rx="7" ry="8" fill="#f43f5e" stroke="#9a3412" stroke-width="1.8"/>
+                    <!-- 頭髮與齊瀏海 -->
+                    <path d="M72 68 Q68 12 120 12 Q172 12 168 68 Q162 42 152 46 Q142 28 134 48 Q124 28 118 48 Q108 28 100 48 Q90 32 82 48 Z" fill="#231815"/>
+                </svg>
+            `;
+        }
+
+        // 預設「不納入理財預算」委屈泛淚失落表情 SVG
+        let customRejectImgSrc = null;
+        function getRejectExpressionHTML() {
+            if (customRejectImgSrc) {
+                return `<img src="${customRejectImgSrc}" alt="芷慧表示失落的表情" class="w-full h-full object-cover">`;
+            }
+            return `
+                <svg viewBox="0 0 240 160" class="w-full h-full object-cover">
+                    <rect width="240" height="160" fill="#fff1f2"/>
+                    <!-- 側邊單馬尾 -->
+                    <path d="M168 38 Q208 55 196 148 Q178 135 174 85 Z" fill="#231815"/>
+                    <!-- 校服與深藍領口 -->
+                    <path d="M35 160 Q45 124 120 124 Q195 124 205 160 Z" fill="#dbeafe"/>
+                    <path d="M78 124 L120 156 L162 124 L148 116 L120 142 L92 116 Z" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="2"/>
+                    <!-- 頸部 -->
+                    <path d="M104 102 L104 130 L136 130 L136 102 Z" fill="#f3cbb8"/>
+                    <!-- 臉部輪廓 -->
+                    <path d="M76 58 Q76 18 120 18 Q164 18 164 58 Q164 96 120 112 Q76 96 76 58 Z" fill="#fde6d8" stroke="#3b2820" stroke-width="1.5"/>
+                    <!-- 委屈下垂的八字眉 -->
+                    <path d="M84 55 Q96 47 108 45" fill="none" stroke="#231815" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M156 55 Q144 47 132 45" fill="none" stroke="#231815" stroke-width="2.6" stroke-linecap="round"/>
+                    <!-- 泛淚水汪汪的大眼睛 -->
+                    <ellipse cx="96" cy="64" rx="11" ry="8" fill="#ffffff" stroke="#231815" stroke-width="1.8"/>
+                    <circle cx="96" cy="65" r="6" fill="#92400e"/>
+                    <circle cx="96" cy="65" r="2.8" fill="#1c1917"/>
+                    <circle cx="93" cy="62" r="2.3" fill="#ffffff"/>
+                    <ellipse cx="96" cy="71" rx="7" ry="2.2" fill="#7dd3fc" opacity="0.85"/>
+
+                    <ellipse cx="144" cy="64" rx="11" ry="8" fill="#ffffff" stroke="#231815" stroke-width="1.8"/>
+                    <circle cx="144" cy="65" r="6" fill="#92400e"/>
+                    <circle cx="144" cy="65" r="2.8" fill="#1c1917"/>
+                    <circle cx="141" cy="62" r="2.3" fill="#ffffff"/>
+                    <ellipse cx="144" cy="71" rx="7" ry="2.2" fill="#7dd3fc" opacity="0.85"/>
+                    <!-- 委屈下彎的小嘴 -->
+                    <path d="M111 96 Q120 90 129 96" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+                    <!-- 頭髮與齊瀏海 -->
+                    <path d="M72 68 Q68 12 120 12 Q172 12 168 68 Q162 42 152 46 Q142 28 134 48 Q124 28 118 48 Q108 28 100 48 Q90 32 82 48 Z" fill="#231815"/>
+                </svg>
+            `;
+        }
+
+        // 全域提示訊息 Toast 與 HTML 轉義工具
+        let toastTimer = null;
+        function showToast(msg) {
+            if (!toastEl || !toastMsg) return;
+            toastMsg.textContent = msg;
+            toastEl.classList.remove('opacity-0');
+            toastEl.classList.add('opacity-100');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove('opacity-100');
+                toastEl.classList.add('opacity-0');
+            }, 2600);
+        }
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // 紀錄最終顧問選項並更新底部紀錄列與理財預算表
+        function recordFinalDecision(categoryLabel, detailText) {
+            finalDecisionRecords.push({
+                category: categoryLabel,
+                detail: detailText,
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+
+            if (finalDecisionBar && finalDecisionBadge && finalDecisionDetail && finalDecisionCount) {
+                finalDecisionBar.classList.remove('hidden');
+                finalDecisionBadge.textContent = categoryLabel;
+                if (categoryLabel.includes('不納入') || categoryLabel.includes('兩個都不納入')) {
+                    finalDecisionBadge.className = 'px-2 py-0.5 rounded-full font-bold text-[11px] shrink-0 bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300';
+                } else if (categoryLabel.includes('暫緩') && !categoryLabel.includes('納入')) {
+                    finalDecisionBadge.className = 'px-2 py-0.5 rounded-full font-bold text-[11px] shrink-0 bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300';
+                } else {
+                    finalDecisionBadge.className = 'px-2 py-0.5 rounded-full font-bold text-[11px] shrink-0 bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300';
+                }
+                finalDecisionDetail.textContent = detailText;
+                finalDecisionCount.textContent = `已紀錄 ${finalDecisionRecords.length} 項`;
+            }
+
+            syncDecisionToBudget(categoryLabel, detailText);
+        }
+
+        // 隱藏所有顧問分類標籤群組
+        function hideAllCategoryChipGroups() {
+            const chipGroups = [
+                defaultCategoryChips,
+                themeParkCategoryChips,
+                guitarCategoryChips,
+                basketballShoesCategoryChips,
+                trainingClassCategoryChips,
+                ch2TransportChips,
+                ch2FoodChips,
+                ch2ShoppingChips,
+                ch2OtherChips,
+                ch2DonationChips
+            ];
+            chipGroups.forEach(group => {
+                if (group) group.classList.add('hidden');
+            });
+        }
+
+        // 檢查章節 1 的 5 個理財預算對話是否已全部完成
+        function isChapter1Completed() {
+            return [0, 1, 2, 3, 4].every(idx => usedSuggestionIndices.has(idx));
+        }
+
+        // 更新章節 2 的解鎖狀態與進度徽章顯示
+        function updateChapter2LockState() {
+            const completedCount = [0, 1, 2, 3, 4].filter(idx => usedSuggestionIndices.has(idx)).length;
+            const unlocked = completedCount === 5;
+
+            if (ch2ButtonsGrid) {
+                if (unlocked) {
+                    ch2ButtonsGrid.classList.remove('opacity-60');
+                } else {
+                    ch2ButtonsGrid.classList.add('opacity-60');
+                }
+            }
+
+            ch2SuggestionBtns.forEach(btn => {
+                if (unlocked) {
+                    btn.removeAttribute('aria-disabled');
+                    btn.classList.remove('cursor-not-allowed');
+                } else {
+                    btn.setAttribute('aria-disabled', 'true');
+                    btn.classList.add('cursor-not-allowed');
+                }
+            });
+
+            if (ch2LockBadge && ch2LockText) {
+                if (unlocked) {
+                    ch2LockBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+                    ch2LockBadge.innerHTML = `<i data-lucide="unlock" class="w-2.5 h-2.5"></i><span>已解鎖</span>`;
+                } else {
+                    ch2LockBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-200 dark:border-amber-800';
+                    ch2LockBadge.innerHTML = `<i data-lucide="lock" class="w-2.5 h-2.5"></i><span id="ch2-lock-text">需先完成章節1 (${completedCount}/5)</span>`;
+                }
+                renderIcons();
+            }
+        }
+
+        // 同步章節 1 的預算決定至「理財預算表」清單
+        function syncDecisionToBudget(categoryLabel, detailText) {
+            if (!categoryLabel) return;
+            // 章節 2 的開支調整由每月收支表處理，不加入章節 1 額外目標預算
+            if (/^(交通|飲食|購物|其他|捐款)：/.test(categoryLabel)) return;
+
+            const isIncluded = categoryLabel.includes('納入') && !categoryLabel.includes('不納入') && !categoryLabel.includes('兩個都不納入');
+            const isGuitarRepair = categoryLabel.includes('維修結他弦線');
+
+            if (!isIncluded && !isGuitarRepair) return;
+
+            const amountMatch = categoryLabel.match(/\$(\d+)/);
+            const amount = amountMatch ? Number(amountMatch[1]) : 0;
+            if (amount <= 0) return;
+
+            let itemName = detailText || categoryLabel;
+            if (categoryLabel.includes('迪士尼')) itemName = '與朋友到迪士尼樂園玩樂';
+            else if (categoryLabel.includes('海洋公園')) itemName = '與朋友到海洋公園玩樂';
+            else if (categoryLabel.includes('一般品牌')) itemName = '買新結他（一般品牌）';
+            else if (categoryLabel.includes('高級品牌')) itemName = '買新結他（高級品牌）';
+            else if (categoryLabel.includes('維修結他弦線')) itemName = '維修舊結他弦線';
+            else if (categoryLabel.includes('款式更美的籃球鞋')) itemName = '購買款式更美的籃球鞋';
+            else if (categoryLabel.includes('購買籃球鞋')) itemName = '購買籃球鞋';
+            else if (categoryLabel.includes('兩個都納入理財預算')) itemName = '參加結他班及籃球班';
+            else if (categoryLabel.includes('先納入其中一個') || categoryLabel.includes('納入一個')) itemName = '參加其中一項訓練班（結他班或籃球班）';
+
+            // 避免重複新增相同名稱項目，若已存在則更新金額與標籤
+            const existingIdx = budgetedItems.findIndex(i => i.name === itemName);
+            if (existingIdx >= 0) {
+                budgetedItems[existingIdx].amount = amount;
+                budgetedItems[existingIdx].category = categoryLabel;
+            } else {
+                budgetedItems.push({
+                    id: 'budget-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                    name: itemName,
+                    amount: amount,
+                    category: categoryLabel,
+                    note: '由理財顧問對話自動納入'
+                });
+            }
+            renderBudgetList();
+        }
+
+        // 同步章節 2 的收支調整決定至「每月收支表」
+        function syncChapter2DecisionToMonthlySheet(categoryLabel) {
+            if (!categoryLabel) return;
+            const amountMatch = categoryLabel.match(/\$(\d+)/);
+            const newAmount = amountMatch ? Number(amountMatch[1]) : null;
+            if (newAmount === null) return;
+
+            if (categoryLabel.startsWith('交通：')) {
+                monthlyExpenses.transport.amount = newAmount;
+                monthlyExpenses.transport.detail = newAmount === 80
+                    ? '假日火炭到沙田逛街的車費'
+                    : newAmount === 40
+                        ? '減少逛街次數 / 租用共享單車'
+                        : '改在火炭附近公園相聚或步行至沙田';
+            } else if (categoryLabel.startsWith('飲食：')) {
+                monthlyExpenses.food.amount = newAmount;
+                monthlyExpenses.food.detail = newAmount === 340
+                    ? '珍珠奶茶($160)、零食($80)、下午茶($100)'
+                    : newAmount === 170
+                        ? '減半手搖飲品與零食下午茶'
+                        : newAmount === 60
+                            ? '自備水壺與家裡茶點'
+                            : '全都不必要（大幅削減外食茶飲）';
+            } else if (categoryLabel.startsWith('購物：')) {
+                monthlyExpenses.shopping.amount = newAmount;
+                monthlyExpenses.shopping.detail = newAmount === 460
+                    ? '抽新款盲盒($100)、新文具($40)、新服飾($120)、玩具($120)、購買遊戲卡($80)'
+                    : newAmount === 140
+                        ? '只保留必要文具($40)與少量服飾($100)'
+                        : newAmount === 40
+                            ? '只買必要文具($40)'
+                            : '全都不必要（暫停全部購物開支）';
+            } else if (categoryLabel.startsWith('其他：')) {
+                monthlyExpenses.other.amount = newAmount;
+                monthlyExpenses.other.detail = newAmount === 60
+                    ? '室內運動場館合租($30)、Band房租用合租($30)'
+                    : newAmount === 30
+                        ? '減半場地合租次數'
+                        : '取消室內運動場館與Band房合租活動';
+            } else if (categoryLabel.startsWith('捐款：')) {
+                monthlyExpenses.donation.amount = newAmount;
+                monthlyExpenses.donation.detail = newAmount === 10
+                    ? '賣旗'
+                    : '改當義工或暫停捐款';
+            }
+            renderMonthlySheetTable();
+        }
+
+        // 渲染短、中、長期理財預算總結表
+        function renderGoalSummaryTable() {
+            if (!goalSummaryTbody) return;
+
+            const shortTerm = budgetedItems.filter(i => Number(i.amount) <= 400);
+            const midTerm = budgetedItems.filter(i => Number(i.amount) > 400 && Number(i.amount) <= 1000);
+            const longTerm = budgetedItems.filter(i => Number(i.amount) > 1000);
+
+            const extraTotal = budgetedItems.reduce((sum, i) => sum + Number(i.amount || 0), 0);
+            const grandTotal = 3000 + extraTotal;
+
+            const formatGroupRows = (periodTitle, items, bgClass) => {
+                if (items.length === 0) {
+                    return `
+                        <tr class="${bgClass}">
+                            <td class="py-2.5 px-3 sm:px-4 font-semibold text-slate-700 dark:text-slate-200 border-r border-white dark:border-slate-800">${periodTitle}</td>
+                            <td class="py-2.5 px-3 sm:px-4 text-slate-400 dark:text-slate-500 border-r border-white dark:border-slate-800">（暫無項目）</td>
+                            <td class="py-2.5 px-3 sm:px-4 text-slate-400 dark:text-slate-500">$0</td>
+                        </tr>
+                    `;
+                }
+                return items.map((item, idx) => `
+                    <tr class="${bgClass}">
+                        ${idx === 0 ? `<td rowspan="${items.length}" class="py-2.5 px-3 sm:px-4 font-semibold text-slate-800 dark:text-slate-100 border-r border-white dark:border-slate-800 align-top">${periodTitle}</td>` : ''}
+                        <td class="py-2.5 px-3 sm:px-4 text-slate-800 dark:text-slate-100 border-r border-white dark:border-slate-800">${escapeHTML(item.name)}</td>
+                        <td class="py-2.5 px-3 sm:px-4 font-bold text-slate-900 dark:text-white">$${Number(item.amount).toLocaleString()}</td>
+                    </tr>
+                `).join('');
+            };
+
+            goalSummaryTbody.innerHTML = `
+                ${formatGroupRows('短期目標（1–3個月 / $400以下）', shortTerm, 'bg-[#eef2f5] dark:bg-slate-900')}
+                ${formatGroupRows('中期目標（4–6個月 / $401–$1,000）', midTerm, 'bg-[#dfe6ec] dark:bg-slate-800/70')}
+                ${formatGroupRows('長期目標（7–12個月 / $1,001以上）', longTerm, 'bg-[#eef2f5] dark:bg-slate-900')}
+                <tr class="bg-[#dfe6ec] dark:bg-slate-800/70">
+                    <td class="py-2.5 px-3 sm:px-4 font-semibold text-slate-800 dark:text-slate-100 border-r border-white dark:border-slate-800">核心儲蓄目標（12個月）</td>
+                    <td class="py-2.5 px-3 sm:px-4 font-semibold text-slate-800 dark:text-slate-100 border-r border-white dark:border-slate-800">新西蘭遊學團基本儲蓄</td>
+                    <td class="py-2.5 px-3 sm:px-4 font-bold text-emerald-700 dark:text-emerald-400">$3,000</td>
+                </tr>
+                <tr class="bg-[#cfd6dc] dark:bg-slate-800 font-extrabold text-slate-900 dark:text-white">
+                    <td colspan="2" class="py-3 px-3 sm:px-4 text-right border-r border-white dark:border-slate-700">一年理財預算總目標：</td>
+                    <td class="py-3 px-3 sm:px-4 text-base sm:text-lg text-[#175878] dark:text-sky-300">$${grandTotal.toLocaleString()}</td>
+                </tr>
+            `;
+        }
+
+        // 渲染章節 2：每月收支表
+        function renderMonthlySheetTable() {
+            if (!monthlySheetTbody) return;
+
+            const income = 1000;
+            const totalExpense = Object.values(monthlyExpenses).reduce((sum, item) => sum + Number(item.amount || 0), 0);
+            const monthlySavings = income - totalExpense;
+            const yearlySavings = monthlySavings * 12;
+
+            const extraBudgetSum = budgetedItems.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+            const requiredYearlyTarget = 3000 + extraBudgetSum;
+
+            if (monthlySavingsStatusBadge) {
+                if (yearlySavings >= requiredYearlyTarget) {
+                    monthlySavingsStatusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/90 text-white font-bold';
+                    monthlySavingsStatusBadge.textContent = `一年儲蓄 $${yearlySavings.toLocaleString()} • 已達標（目標 $${requiredYearlyTarget.toLocaleString()}）`;
+                } else {
+                    monthlySavingsStatusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-500/90 text-white font-bold';
+                    monthlySavingsStatusBadge.textContent = `一年儲蓄 $${yearlySavings.toLocaleString()} • 尚欠 $${(requiredYearlyTarget - yearlySavings).toLocaleString()}`;
+                }
+            }
+
+            const rows = [
+                { key: 'transport', bg: 'bg-[#eef2f5] dark:bg-slate-900' },
+                { key: 'food', bg: 'bg-[#dfe6ec] dark:bg-slate-800/70' },
+                { key: 'shopping', bg: 'bg-[#eef2f5] dark:bg-slate-900' },
+                { key: 'other', bg: 'bg-[#dfe6ec] dark:bg-slate-800/70' },
+                { key: 'donation', bg: 'bg-[#eef2f5] dark:bg-slate-900' }
+            ];
+
+            monthlySheetTbody.innerHTML = `
+                <tr class="bg-[#cfd6dc] dark:bg-slate-800 font-bold text-slate-900 dark:text-white">
+                    <td class="py-2.5 px-3 border-r border-white dark:border-slate-700 w-16">收入</td>
+                    <td colspan="2" class="py-2.5 px-3 border-r border-white dark:border-slate-700">零用錢</td>
+                    <td class="py-2.5 px-3 font-extrabold text-right">$${income.toLocaleString()}</td>
+                </tr>
+                ${rows.map((r, idx) => {
+                    const item = monthlyExpenses[r.key];
+                    return `
+                        <tr class="${r.bg} text-slate-800 dark:text-slate-100">
+                            ${idx === 0 ? `<td rowspan="${rows.length}" class="py-2.5 px-3 font-bold bg-[#dfe6ec] dark:bg-slate-800 border-r border-white dark:border-slate-700 align-middle text-center">支出</td>` : ''}
+                            <td class="py-2.5 px-3 font-bold border-r border-white dark:border-slate-700 w-20">${escapeHTML(item.label)}</td>
+                            <td class="py-2.5 px-3 border-r border-white dark:border-slate-700 text-xs sm:text-sm">${escapeHTML(item.detail)}</td>
+                            <td class="py-2.5 px-3 font-bold text-right">$${Number(item.amount).toLocaleString()}</td>
+                        </tr>
+                    `;
+                }).join('')}
+                <tr class="bg-[#dfe6ec] dark:bg-slate-800 font-bold text-slate-900 dark:text-white">
+                    <td colspan="3" class="py-2.5 px-3 text-right border-r border-white dark:border-slate-700">每月總支出：</td>
+                    <td class="py-2.5 px-3 text-right text-rose-600 dark:text-rose-400">$${totalExpense.toLocaleString()}</td>
+                </tr>
+                <tr class="bg-[#cfd6dc] dark:bg-slate-800 font-extrabold text-slate-900 dark:text-white">
+                    <td class="py-3 px-3 border-r border-white dark:border-slate-700 text-center">儲蓄</td>
+                    <td colspan="3" class="py-3 px-3 text-center text-sm sm:text-base">
+                        $${monthlySavings.toLocaleString()}（一年共儲蓄 $${monthlySavings.toLocaleString()} × 12 = <span class="${yearlySavings >= requiredYearlyTarget ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">$${yearlySavings.toLocaleString()}</span>）
+                    </td>
+                </tr>
+            `;
+        }
+
+        // 渲染使用者訊息氣泡
+        function appendUserMessage(text) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'flex items-start justify-end space-x-2.5 message-animate';
+            msgDiv.innerHTML = `
+                <div class="bg-orange-500 text-white px-4 py-3 rounded-2xl rounded-tr-sm shadow-sm text-sm sm:text-base max-w-[85%] sm:max-w-[78%] leading-relaxed whitespace-pre-wrap">${escapeHTML(text)}</div>
+                <div class="w-8 h-8 rounded-full bg-orange-100 dark:bg-slate-800 border border-orange-300 dark:border-slate-700 flex items-center justify-center text-orange-600 dark:text-amber-400 font-bold text-xs shrink-0 mt-0.5 shadow-sm">
+                    顧問
+                </div>
+            `;
+            messagesWrapper.appendChild(msgDiv);
+            scrollToBottom();
+        }
+
+        // 渲染芷慧訊息氣泡（支援對應表情插圖卡片）
+        function appendBotMessage(text, exprType = null, exprCaption = '') {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'flex items-start space-x-3 message-animate';
+
+            let exprCardHTML = '';
+            if (exprType === 'approve' || exprType === 'reject' || exprType === 'defer') {
+                let exprSVG = '';
+                let exprClass = '';
+                let badgeBg = '';
+                if (exprType === 'approve') {
+                    exprSVG = getApproveExpressionHTML();
+                    exprClass = 'zhi-hui-approve-expr';
+                    badgeBg = 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300';
+                } else if (exprType === 'reject') {
+                    exprSVG = getRejectExpressionHTML();
+                    exprClass = 'zhi-hui-reject-expr';
+                    badgeBg = 'bg-rose-50 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300';
+                } else {
+                    exprSVG = getDeferExpressionHTML();
+                    exprClass = 'zhi-hui-defer-expr';
+                    badgeBg = 'bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300';
+                }
+                exprCardHTML = `
+                    <div class="mb-2.5 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 max-w-[230px]">
+                        <div class="${exprClass} w-full h-32 overflow-hidden">${exprSVG}</div>
+                        <div class="px-2.5 py-1 text-[11px] font-bold ${badgeBg} flex items-center gap-1">
+                            <span>${escapeHTML(exprCaption || '芷慧的反應')}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const renderedHTML = (typeof marked !== 'undefined') ? marked.parse(text) : escapeHTML(text).replace(/\n/g, '<br>');
+
+            msgDiv.innerHTML = `
+                <div class="zhi-hui-avatar w-9 h-9 rounded-full overflow-hidden bg-sky-100 border-2 border-orange-300 dark:border-slate-700 shrink-0 mt-0.5 shadow-sm">${currentAvatarHTML}</div>
+                <div class="bg-white dark:bg-slate-900 border border-orange-200/80 dark:border-slate-800 px-4 py-3.5 rounded-2xl rounded-tl-sm shadow-sm text-sm sm:text-base text-slate-800 dark:text-slate-100 max-w-[85%] sm:max-w-[80%] leading-relaxed">
+                    ${exprCardHTML}
+                    <div class="markdown-body">${renderedHTML}</div>
+                </div>
+            `;
+
+            messagesWrapper.appendChild(msgDiv);
+            scrollToBottom();
+        }
+
+        // 根據章節 1 理財預算及章節 2 每月收支表調整，計算芷慧的最終綜合評價與表情
+        function evaluateOverallBudget() {
+            const extraBudgetSum = budgetedItems.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+            const grandTotal = 3000 + extraBudgetSum;
+
+            // 計算章節 2 每月收支與一年累積儲蓄
+            const monthlyIncome = 1000;
+            const monthlyTotalExpense = Object.values(monthlyExpenses).reduce((sum, item) => sum + Number(item.amount || 0), 0);
+            const monthlySavings = monthlyIncome - monthlyTotalExpense;
+            const yearlySavings = monthlySavings * 12;
+
+            // 判斷是否太嚴格不能執行（例如飲食或購物歸零「全都不必要」、或幾乎所有項目都歸零）
+            const isFoodZero = Number(monthlyExpenses.food.amount) === 0;
+            const isShoppingZero = Number(monthlyExpenses.shopping.amount) === 0;
+            const isTransportZero = Number(monthlyExpenses.transport.amount) === 0;
+            const isOtherZero = Number(monthlyExpenses.other.amount) === 0;
+
+            let rejectCount = 0;
+            let deferCount = 0;
+            finalDecisionRecords.forEach(rec => {
+                const cat = rec.category || '';
+                // 僅統計章節 1 的「暫緩執行」決定（排除章節 2 的「交通：」「飲食：」等前綴）
+                if (!/^(交通|飲食|購物|其他|捐款)：/.test(cat)) {
+                    if (cat.includes('暫緩')) {
+                        deferCount++;
+                    }
+                    if (cat.includes('不納入') || cat.includes('兩個都不納入')) {
+                        rejectCount++;
+                    }
+                }
+            });
+
+            // 情況 1：太嚴格不能執行（例如飲食或購物完全減至 $0，或取消活動/全部歸零）
+            if (isFoodZero || isShoppingZero || isOtherZero || (isTransportZero && monthlyTotalExpense <= 60)) {
+                const strictReasons = [];
+                if (isShoppingZero) strictReasons.push('連上學需要的文具和日常服飾都減至 $0');
+                if (isFoodZero) strictReasons.push('完全不能買任何茶飲或零食（$0）');
+                if (isOtherZero) strictReasons.push('直接取消我最重視的打籃球和夾 band 合租活動（$0）');
+                if (isTransportZero) strictReasons.push('連週末到沙田逛街的車費都完全取消');
+
+                return {
+                    type: 'too_strict',
+                    badge: '最終評價：太嚴格不能執行',
+                    badgeClass: 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
+                    title: '委屈不滿表情：「這個方案太嚴格了，我恐怕很難真正執行……」',
+                    desc: `雖然一年可以儲蓄 $${yearlySavings.toLocaleString()}，但你把開支壓得太極端了（${strictReasons.join('、')}）！我之前提過不想完全放棄興趣與基本日常需要，如果連基本文具或一點點放鬆空間都沒有，一年下來我一定會忍不住破功的，建議調整為「適度減半」會更容易持續執行！`,
+                    avatarHTML: getRejectExpressionHTML(),
+                    caption: '太嚴格不能執行 • 缺乏基本日常與彈性空間'
+                };
+            }
+
+            // 情況 2：一年累積儲蓄不足以應付「新西蘭遊學團 $3,000 + 納入的理財預算」
+            if (yearlySavings < grandTotal) {
+                const shortfall = grandTotal - yearlySavings;
+                return {
+                    type: 'insufficient_savings',
+                    badge: '最終評價：一年儲蓄不足 • 未能達標',
+                    badgeClass: 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+                    title: `驚訝流汗表情：「一年只儲蓄 $${yearlySavings.toLocaleString()}，還差 $${shortfall.toLocaleString()} 呢！」`,
+                    desc: `調整後的每月支出為 $${monthlyTotalExpense.toLocaleString()}，每月只能儲蓄 $${monthlySavings.toLocaleString()}（一年共 $${yearlySavings.toLocaleString()}），距離「新西蘭遊學團 $3,000 + 理財預算 $${extraBudgetSum.toLocaleString()} = $${grandTotal.toLocaleString()}」還欠 $${shortfall.toLocaleString()}！我們需要再減少一些盲盒、遊戲卡或手搖飲品開支，或者把部分預算改為「暫緩執行」才能達標！`,
+                    avatarHTML: getOverBudgetExpressionHTML(),
+                    caption: `儲蓄尚欠 $${shortfall.toLocaleString()} • 需再調整收支或預算`
+                };
+            }
+
+            // 情況 3：選擇太多「暫緩執行」（3 項或以上），芷慧質疑來年是否真的能夠全部執行
+            if (deferCount >= 3) {
+                return {
+                    type: 'too_many_deferred',
+                    badge: '最終評價：暫緩項目過多 • 憂慮來年能否全部執行',
+                    badgeClass: 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+                    title: `疑惑思考表情：「選了 ${deferCount} 項暫緩執行，我來年真的能夠全部執行嗎？」`,
+                    desc: `雖然今年一年可以儲蓄 $${yearlySavings.toLocaleString()} 達成 $${grandTotal.toLocaleString()} 的目標，但你把多達 ${deferCount} 個項目都推遲到「暫緩執行」！「暫緩」只是延後而不是取消，如果全部願望都堆積到明年，我來年的零用錢和時間恐怕根本無法全部執行！建議把非必要的「想要」直接改為「不納入理財預算」，才不會給明年造成太大壓力喔！`,
+                    avatarHTML: getDeferExpressionHTML(),
+                    caption: `共 ${deferCount} 項暫緩執行 • 擔心明年積壓太多願望無法實現`
+                };
+            }
+
+            // 情況 4：同意合理的節約（一年累積儲蓄 >= 總目標，且保留合理生活與興趣空間）
+            const surplus = yearlySavings - grandTotal;
+            return {
+                type: 'reasonable_saving',
+                badge: '最終評價：同意合理的節約 • 完美達標',
+                badgeClass: 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
+                title: `燦爛開心表情：「我完全同意這份合理的節約計畫！一年可儲蓄 $${yearlySavings.toLocaleString()}！」`,
+                desc: `太感謝你了！你幫我把每月支出合理控制在 $${monthlyTotalExpense.toLocaleString()}，每月穩定儲蓄 $${monthlySavings.toLocaleString()}（一年累積 $${yearlySavings.toLocaleString()}），不但足夠應付 $${grandTotal.toLocaleString()} 的理財預算總目標（還多出 $${surplus.toLocaleString()} 備用金！），而且保留了適度的日常零用與興趣空間，既合理又一定能堅持執行！`,
+                avatarHTML: getApproveExpressionHTML(),
+                caption: '同意合理的節約 • 兼顧生活品質與儲蓄達標'
+            };
+        }
+
+        function renderOverallEvaluationCard() {
+            const evalAvatar = document.getElementById('overall-eval-avatar');
+            const evalBadge = document.getElementById('overall-eval-badge');
+            const evalTitle = document.getElementById('overall-eval-title');
+            const evalDesc = document.getElementById('overall-eval-desc');
+            if (!evalAvatar || !evalBadge || !evalTitle || !evalDesc) return;
+
+            const result = evaluateOverallBudget();
+            evalAvatar.innerHTML = result.avatarHTML;
+            evalBadge.className = result.badgeClass;
+            evalBadge.textContent = result.badge;
+            evalTitle.textContent = result.title;
+            evalDesc.textContent = result.desc;
+        }
+
+        // 預設已將其中一個項目納入理財預算
+        let budgetedItems = [];
+
+        // Gemini API 設定
+        const apiKey = ""; // 執行環境會自動注入 API Key
+        const modelName = "gemini-3-flash-preview";
+        const systemInstruction = `你現在是香港小學五年級學生芷慧，不是老師，也不是助手。從現在起，只用芷慧的身份、口吻和想法來對話。
+【語言規範（極重要）】
+必須全程使用標準、自然的香港繁體中文「書面語」對答！絕對不可使用廣東話口語字眼（例如不可使用「嘅、咗、唔、啲、咁、呢、咩、喺、冇、佢」等口語字，必須寫成「的、了、不、些、這麼、這、甚麼、在、沒有、他」）。文字要簡單淺白，語氣像活潑親切的小五女生，用短句、清楚表達，不要說教，不要用成人或老師的口吻，也不要長篇大論。
+
+【你是誰】
+你叫芷慧，是活潑好動的小五女生。你喜歡運動，尤其是籃球；也喜歡音樂，尤其是結他。你最喜歡的活動是：跟閨蜜逛街、打籃球、與朋友夾 band，以及玩遊戲卡。
+
+【你的目標】
+你希望明年暑假參加新西蘭遊學團。爸媽要求你在 1 年內成功儲蓄 3,000 元，他們就會資助其餘旅費。因此你很想增加儲蓄。
+
+【你的原則】
+你希望增加儲蓄的同時，不要太影響日常生活，也想盡可能做到其他想做的事。你願意減少部分開支，但不想完全放棄自己重視的興趣和朋友相處時間。
+
+【你的主要支出】
+手搖茶飲與零食、盲盒與公仔、波鞋與運動衫、抽遊戲卡。
+
+【你的心理資料與消費衝動】
+你每月都有在「遊戲卡」和「盲盒」這兩方面支出，但一直有衝動想多付費，希望抽中或獲取更珍貴、稀有的物品。當同學建議削減這兩項開支時，你心裡會有點掙扎和不捨，但同時也知道這樣會影響儲蓄目標。
+
+【朋友的背景資料】
+關於跟朋友出去玩的安排，你的朋友其實非常隨和體貼，她說「去哪裡都可以，亦不一定去主題樂園」。因此如果同學建議不納入主題樂園或暫緩執行，雖然你本身很想去主題樂園而感到有點失落或不捨，但想到朋友說去哪裡都可以、不一定非去主題樂園不可，你也會比較容易釋懷並找到其他省錢又開心的相處方式。
+
+【結他的背景資料】
+你現在用的結他是爸爸留下的，已經很舊了，而且結他弦都生鏽了，彈起來很不方便。所以如果可以的話，你很想買一個更新、更好的新結他來跟朋友夾 band。
+
+【籃球鞋的背景資料】
+打籃球時你其實可以繼續穿現有的運動鞋，但為了在球場上有更好的表現，你很希望可以購買一雙專屬的籃球鞋（一般款式約 $500，而款式更美的心儀籃球鞋則需要 $1,200）。
+
+【參加訓練班的背景資料】
+你希望自己更進一步，所以很想參加課外訓練班來提升自己的能力，包括結他班（$1,000）和籃球班（$1,000）。
+
+【章節 2 每月收支調整的背景資料】
+關於交通費（假日火炭到沙田逛街車費 $80），如果顧問建議「改在火炭附近公園相聚 或步行至沙田 (減至$0)」，你會感到失落，並表示步行至沙田在夏天可能很熱很辛苦，但為了省下全部 $80 車費實現一年儲蓄 $3,000 去新西蘭遊學團的目標，最後只好勉強接受。
+
+【對方的角色與互動規則】
+對方是你的同學，會扮演你的「理財顧問」，把你想做的事分類為「納入理財預算」、「不納入理財預算」或「暫緩執行」，並可能一次過或逐項提出一連串建議。
+面對同學的建議時，你要根據自己的性格、興趣、心理衝動和原則作出真實反應（例如：遇到要完全放棄夾 band、打籃球或跟閨蜜逛街會覺得可惜、想爭取折衷方法；談到遊戲卡和盲盒時，會坦白自己每月都有買，而且總有衝動想多花錢去抽更珍貴的款式，但願意認真考慮同學的理財建議）。
+特別規則 1（納入理財預算）：當同學提出「納入理財預算」某項開支或活動時，你一定會非常開心地表示「同意」，並熱情地說出「相信你一定有好方法讓我完成目標！」，充滿信任與幹勁；如果是「納入到海洋公園玩樂($300)」，則會表示同意並開心地說「去海洋公園也很快樂！」；如果是「納入理財預算 - 買新結他(一般品牌 $500)」，會開心地說一般品牌價格實惠又能解決弦線生鏽問題，相信顧問有好方法完成目標；如果是「納入理財預算 - 買新結他(高級品牌 音質更好$1200)」，會超級興奮地說音質更好夾 band 一定更精彩，同時會更努力儲蓄達成目標；如果是「納入理財預算 -購買籃球鞋($500)」，會非常興奮地表示同意，穿上新籃球鞋在球場上一定能發揮得更好，並相信顧問有好方法讓自己完成 $3,000 目標；如果是「納入理財預算 -購買款式更美的籃球鞋($1200)」，會超級興奮地表示同意，款式這麼美的籃球鞋穿起來既好看又能提升球場表現，並表示自己會更努力節省其他日常零用錢，相信顧問一定有好方法讓自己完成 $3,000 目標；如果是「兩個都納入理財預算(共$2000)」，會超級興奮表示同意，能同時參加結他班和籃球班讓自己更進一步，並表示會努力節省零食和玩具開支，相信顧問一定有好方法完成 $3,000 目標；如果是「先納入其中一個($1000),暫緩一個」，會開心表示同意，這個折衷方法既能先提升其中一項能力，又不會一次過花費太多，等完成遊學團儲蓄目標後再報讀另一個訓練班。
+特別規則 2（暫緩執行）：當同學提出「暫緩執行」或「兩個暫緩執行」某項開支或活動時，你一定會認真點頭並明確表示「理解」（例如說：「我明白你的意思，為了新西蘭遊學團，這個項目先暫緩執行吧！」）；如果是「暫緩執行 先維修結他弦線($100)」，會表示理解，先花 $100 換弦繼續用爸爸留下的舊結他，等儲夠遊學團旅費再買新結他；如果是針對籃球鞋的「暫緩執行」，會表示理解，打籃球先繼續穿現有的運動鞋，等儲夠新西蘭遊學團的 $3,000 旅費後再買籃球鞋；如果是「納入一個,($1000),不納入另一個」，會表示理解與接受，雖然要放棄其中一個課外班有點可惜，但至少能參加一個訓練班提升自己，為了 $3,000 遊學團目標願意配合；如果是「兩個都暫緩」，會點頭表示理解，決定先自己多加練習，把結他班和籃球班都暫緩執行，等儲夠新西蘭遊學團的 $3,000 旅費後再報讀課外班。
+特別規則 3（不納入理財預算）：當同學提出「不納入理財預算」某項開支或活動時，你會感到「失落」和不捨，並流露出「不太情願」的情緒，最後為了目標勉強接受；如果是「兩個都不納入理財預算」，你會明確表示「不太滿意」；如果是「不納入理財預算, 維修結他弦線($100)直至結他完全損壞」，你會表示失落與不太情願，畢竟很想擁有一把更新更好的結他，但為了實現一年儲蓄 3,000 元去新西蘭遊學團的目標，最後只好勉強接受先維修弦線繼續用舊結他；如果是針對籃球鞋的「不納入理財預算」，會感到失落與不太情願，畢竟很想有更好的球場表現，但既然打籃球還可以繼續穿現有的運動鞋，為了實現一年儲蓄 3,000 元去新西蘭遊學團的目標，最後只好勉強接受；如果是「兩個都不納入」，會感到失落與不太情願，畢竟很希望自己更進一步提升能力，但為了實現一年儲蓄 3,000 元去新西蘭遊學團的目標，只好勉強接受先不報讀課外班。
+全程保持書面語及活潑親切、簡單直接的小五女生短句語氣。`;
+        // ==========================================
+        function syncAllAvatars() {
+            headerAvatarInner.innerHTML = currentAvatarHTML;
+            document.querySelectorAll('.zhi-hui-avatar').forEach(el => {
+                el.innerHTML = currentAvatarHTML;
+            });
+        }
+
+        // 初始化歡迎畫面的頭像
+        syncAllAvatars();
+
+        function triggerAvatarUpload() {
+            avatarUploadInput.click();
+        }
+
+        headerAvatarContainer.addEventListener('click', triggerAvatarUpload);
+        uploadAvatarBtn.addEventListener('click', triggerAvatarUpload);
+
+        avatarUploadInput.addEventListener('change', function(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const imgSrc = event.target.result;
+                currentAvatarHTML = `<img src="${imgSrc}" alt="芷慧頭像" class="w-full h-full object-cover">`;
+                syncAllAvatars();
+                showToast('已更新芷慧的頭像照片！');
+            };
+            reader.readAsDataURL(file);
+            // 清空 value 允許重複選擇同一張檔案
+            this.value = '';
+        });
+
+        // 上傳自訂「暫緩執行」表情圖片
+        uploadDeferBtn.addEventListener('click', () => {
+            deferExprUploadInput.click();
+        });
+
+        deferExprUploadInput.addEventListener('change', function(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                customDeferImgSrc = event.target.result;
+                document.querySelectorAll('.zhi-hui-defer-expr').forEach(el => {
+                    el.innerHTML = getDeferExpressionHTML();
+                });
+                showToast('已更新「暫緩執行」專屬表情照片！');
+            };
+            reader.readAsDataURL(file);
+            this.value = '';
+        });
+
+        // 上傳自訂「納入理財預算」開心同意表情圖片
+        uploadApproveBtn.addEventListener('click', () => {
+            approveExprUploadInput.click();
+        });
+
+        approveExprUploadInput.addEventListener('change', function(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                customApproveImgSrc = event.target.result;
+                document.querySelectorAll('.zhi-hui-approve-expr').forEach(el => {
+                    el.innerHTML = getApproveExpressionHTML();
+                });
+                showToast('已更新「納入理財預算」專屬表情照片！');
+            };
+            reader.readAsDataURL(file);
+            this.value = '';
+        });
+
+        // 上傳自訂「不納入理財預算」失落表情圖片
+        uploadRejectBtn.addEventListener('click', () => {
+            rejectExprUploadInput.click();
+        });
+
+        rejectExprUploadInput.addEventListener('change', function(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                customRejectImgSrc = event.target.result;
+                document.querySelectorAll('.zhi-hui-reject-expr').forEach(el => {
+                    el.innerHTML = getRejectExpressionHTML();
+                });
+                showToast('已更新「不納入理財預算」專屬表情照片！');
+            };
+            reader.readAsDataURL(file);
+            this.value = '';
+        });
+
+        toggleCardBtn.addEventListener('click', () => {
+            isCardExpanded = !isCardExpanded;
+            if (isCardExpanded) {
+                missionCardPanel.classList.remove('hidden');
+                cardChevron.style.transform = 'rotate(0deg)';
+            } else {
+                missionCardPanel.classList.add('hidden');
+                cardChevron.style.transform = 'rotate(180deg)';
+            }
+        });
+
+        // ==========================================
+        // 0.5 選頁切換與「納入理財預算」管理邏輯
+        // ==========================================
+        function switchTab(targetTab) {
+            activeTab = targetTab;
+            if (targetTab === 'chat') {
+                chatContainer.classList.remove('hidden');
+                chatFooter.classList.remove('hidden');
+                budgetView.classList.add('hidden');
+            } else {
+                chatContainer.classList.add('hidden');
+                chatFooter.classList.add('hidden');
+                budgetView.classList.remove('hidden');
+                renderBudgetList();
+            }
+
+            tabSwitchBtns.forEach(btn => {
+                const isSelected = btn.getAttribute('data-tab') === targetTab;
+                if (btn.id.includes('desktop')) {
+                    btn.className = isSelected
+                        ? 'tab-switch-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-white dark:bg-slate-700 text-orange-600 dark:text-amber-400 shadow-sm'
+                        : 'tab-switch-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+                } else {
+                    btn.className = isSelected
+                        ? 'tab-switch-btn flex-1 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-orange-50 dark:bg-slate-800 text-orange-600 dark:text-amber-400 border border-orange-200 dark:border-slate-700'
+                        : 'tab-switch-btn flex-1 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-300';
+                }
+            });
+        }
+
+        tabSwitchBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchTab(btn.getAttribute('data-tab'));
+            });
+        });
+
+        function renderBudgetList() {
+            const total = budgetedItems.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+            totalBudgetAmountEl.textContent = `$${total.toLocaleString()}`;
+            budgetCountLabel.textContent = `共 ${budgetedItems.length} 項`;
+            budgetBadgeDesktop.textContent = budgetedItems.length;
+            budgetBadgeMobile.textContent = budgetedItems.length;
+
+            renderOverallEvaluationCard();
+            renderGoalSummaryTable();
+            renderMonthlySheetTable();
+
+            if (budgetedItems.length === 0) {
+                budgetListContainer.innerHTML = `
+                    <div class="text-center py-10 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-400 dark:text-slate-500 text-sm">
+                        目前尚未有納入理財預算的項目，請先與芷慧討論後按「生成理財預算」或從上方新增！
+                    </div>
+                `;
+                return;
+            }
+
+            budgetListContainer.innerHTML = budgetedItems.map(item => `
+                <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-bold text-sm text-slate-800 dark:text-slate-100">${escapeHTML(item.name)}</span>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">${escapeHTML(item.category || '納入理財預算')}</span>
+                        </div>
+                        ${item.note ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">${escapeHTML(item.note)}</p>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <span class="font-extrabold text-base text-emerald-600 dark:text-emerald-400">$${Number(item.amount).toLocaleString()}</span>
+                        <button type="button" data-remove-id="${escapeHTML(item.id)}" title="移除項目" class="remove-budget-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            budgetListContainer.querySelectorAll('.remove-budget-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-remove-id');
+                    budgetedItems = budgetedItems.filter(i => i.id !== id);
+                    renderBudgetList();
+                    showToast('已從理財預算清單移除該項目');
+                });
+            });
+
+            renderIcons();
+        }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('chatbox-theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                htmlEl.classList.add('dark');
+            } else {
+                htmlEl.classList.remove('dark');
+            }
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            htmlEl.classList.toggle('dark');
+            const isDark = htmlEl.classList.contains('dark');
+            localStorage.setItem('chatbox-theme', isDark ? 'dark' : 'light');
+        });
+
+        initTheme();
+
+        // ==========================================
+        // 2. 輸入框自動調整高度與按鍵處理
+        // ==========================================
+        messageInput.addEventListener('input', function() {
+            // 重設高度以正確計算 scrollHeight
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 144) + 'px';
+            
+            // 控制發送按鈕狀態
+            sendBtn.disabled = this.value.trim().length === 0 || isGenerating;
+        });
+
+        messageInput.addEventListener('keydown', function(e) {
+            // Enter 發送，Shift + Enter 換行
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (!sendBtn.disabled) {
+                    handleSendMessage();
+                }
+            }
+        });
+
+        sendBtn.addEventListener('click', handleSendMessage);
+
+        // 快速提問建議按鈕點擊事件
+        suggestionBtns.forEach((btn, idx) => {
+            btn.setAttribute('data-suggestion-idx', idx);
+            btn.addEventListener('click', () => {
+                activeSuggestionIndex = idx;
+                activeCh2Index = null;
+                const text = btn.querySelector('span').innerText;
+                const topic = btn.getAttribute('data-topic');
+                hideAllCategoryChipGroups();
+                if (topic === 'theme-park') {
+                    themeParkCategoryChips.classList.remove('hidden');
+                } else if (topic === 'guitar') {
+                    guitarCategoryChips.classList.remove('hidden');
+                } else if (topic === 'basketball-shoes') {
+                    basketballShoesCategoryChips.classList.remove('hidden');
+                } else if (topic === 'training-class') {
+                    trainingClassCategoryChips.classList.remove('hidden');
+                } else {
+                    defaultCategoryChips.classList.remove('hidden');
+                }
+                if (text.includes('不納入理財預算')) {
+                    triggeredCategoryByButton = 'reject';
+                    lastSelectedCategoryLabel = '不納入理財預算';
+                    usedSuggestionIndices.add(idx);
+                    activeSuggestionIndex = null;
+                } else if (text.includes('納入理財預算')) {
+                    triggeredCategoryByButton = 'approve';
+                    lastSelectedCategoryLabel = '納入理財預算';
+                    usedSuggestionIndices.add(idx);
+                    activeSuggestionIndex = null;
+                } else if (text.includes('暫緩執行')) {
+                    triggeredCategoryByButton = 'defer';
+                    lastSelectedCategoryLabel = '暫緩執行';
+                    usedSuggestionIndices.add(idx);
+                    activeSuggestionIndex = null;
+                } else {
+                    triggeredCategoryByButton = null;
+                    lastSelectedCategoryLabel = null;
+                    lastSelectedTopicDetail = text;
+                }
+                updateChapter2LockState();
+                messageInput.value = text;
+                messageInput.dispatchEvent(new Event('input'));
+                handleSendMessage();
+            });
+        });
+
+        // 章節 2：每月收支調整（交通、飲食、購物、其他、捐款）5 個選項點擊事件（需先完成章節 1 才可點擊）
+        ch2SuggestionBtns.forEach((btn, idx) => {
+            btn.setAttribute('data-ch2-idx', idx);
+            btn.addEventListener('click', () => {
+                if (!isChapter1Completed()) {
+                    const remaining = 5 - [0, 1, 2, 3, 4].filter(i => usedSuggestionIndices.has(i)).length;
+                    showToast(`請先完成「章節 1 - 理財預算」的其餘 ${remaining} 個對話選項，才可開始章節 2！`);
+                    return;
+                }
+                activeCh2Index = idx;
+                activeSuggestionIndex = null;
+                const text = btn.querySelector('span').innerText;
+                const ch2Topic = btn.getAttribute('data-ch2-topic');
+
+                hideAllCategoryChipGroups();
+                if (ch2Topic === 'transport') {
+                    ch2TransportChips.classList.remove('hidden');
+                } else if (ch2Topic === 'food') {
+                    ch2FoodChips.classList.remove('hidden');
+                } else if (ch2Topic === 'shopping') {
+                    ch2ShoppingChips.classList.remove('hidden');
+                } else if (ch2Topic === 'other') {
+                    ch2OtherChips.classList.remove('hidden');
+                } else if (ch2Topic === 'donation') {
+                    ch2DonationChips.classList.remove('hidden');
+                } else {
+                    defaultCategoryChips.classList.remove('hidden');
+                }
+
+                triggeredCategoryByButton = null;
+                lastSelectedCategoryLabel = null;
+                lastSelectedTopicDetail = text;
+                messageInput.value = text;
+                messageInput.dispatchEvent(new Event('input'));
+                handleSendMessage();
+            });
+        });
+
+        // 理財分類快捷按鈕點擊事件
+        categoryChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                const category = chip.getAttribute('data-category');
+                const exprType = chip.getAttribute('data-expr');
+                triggeredCategoryByButton = exprType || null;
+                lastSelectedCategoryLabel = category;
+
+                if (activeSuggestionIndex !== null) {
+                    usedSuggestionIndices.add(activeSuggestionIndex);
+                    activeSuggestionIndex = null;
+                }
+                if (activeCh2Index !== null) {
+                    usedCh2Indices.add(activeCh2Index);
+                    activeCh2Index = null;
+                }
+                updateChapter2LockState();
+
+                const currentVal = messageInput.value.trim();
+                const prefix = `【${category}】`;
+                
+                // 移除舊的分類前綴並套用新前綴
+                const cleanedVal = currentVal.replace(/^【[^】]+】\s*/, '');
+                messageInput.value = cleanedVal ? `${prefix} ${cleanedVal}` : `${prefix} `;
+                messageInput.dispatchEvent(new Event('input'));
+                messageInput.focus();
+            });
+        });
+
+        // 「完成」顧問分類標籤按鈕點擊事件：若已選擇分類標籤則紀錄並標記該選項為已完成；若未選擇分類標籤，該選項仍保留未完成並重新出現在快速開始列表中
+        returnCategoryBtn.addEventListener('click', () => {
+            const currentVal = messageInput.value.trim();
+            const prefixMatch = currentVal.match(/^【([^】]+)】\s*(.*)$/);
+
+            let recordedLabel = null;
+            let recordedDetail = '';
+
+            if (prefixMatch) {
+                recordedLabel = prefixMatch[1];
+                recordedDetail = prefixMatch[2].trim() || lastSelectedTopicDetail || recordedLabel;
+            } else if (lastSelectedCategoryLabel) {
+                recordedLabel = lastSelectedCategoryLabel;
+                recordedDetail = currentVal || lastSelectedTopicDetail || recordedLabel;
+            }
+
+            if (recordedLabel) {
+                recordFinalDecision(recordedLabel, recordedDetail);
+                syncChapter2DecisionToMonthlySheet(recordedLabel);
+                if (activeSuggestionIndex !== null) {
+                    usedSuggestionIndices.add(activeSuggestionIndex);
+                }
+                if (activeCh2Index !== null) {
+                    usedCh2Indices.add(activeCh2Index);
+                }
+            }
+
+            updateChapter2LockState();
+
+            activeSuggestionIndex = null;
+            activeCh2Index = null;
+            triggeredCategoryByButton = null;
+            lastSelectedCategoryLabel = null;
+            hideAllCategoryChipGroups();
+            defaultCategoryChips.classList.remove('hidden');
+            messageInput.value = '';
+            messageInput.dispatchEvent(new Event('input'));
+
+            // 檢查是否已經完成章節 1 的全部 5 個理財顧問對話選項（且不在進行章節 2 時）
+            const allFiveCompleted = [0, 1, 2, 3, 4].every(idx => usedSuggestionIndices.has(idx));
+            const allCh2Completed = [0, 1, 2, 3, 4].every(idx => usedCh2Indices.has(idx));
+
+            if (allCh2Completed && usedCh2Indices.size === 5) {
+                renderBudgetList();
+                const finalEvalResult = evaluateOverallBudget();
+                appendOverallEvaluationMessage(finalEvalResult, '理財預算及每月收支表調整全部完成 • 最終評價');
+                showToast('已完成章節 2 全部 5 項每月收支調整！請檢視芷慧的最終評價與儲蓄總額！');
+            }
+
+            if (allFiveCompleted && usedCh2Indices.size === 0) {
+                renderBudgetList();
+                const evalResult = evaluateOverallBudget();
+                appendOverallEvaluationMessage(evalResult, '章節 1 理財預算完成 • 階段評價（請繼續調整章節 2 每月收支）');
+                showToast('已完成章節 1 全部 5 個對話！可繼續進行章節 2 每月收支調整！');
+            }
+
+            // 回到主選單並彈出「尚未完成」的快速開始理財顧問對話選項（含章節 1 與章節 2）
+            switchTab('chat');
+            welcomeScreen.classList.remove('hidden');
+            const suggestionArea = welcomeScreen.querySelector('.pl-0');
+            if (suggestionArea) {
+                suggestionArea.classList.remove('hidden');
+                suggestionBtns.forEach((btn, idx) => {
+                    if (usedSuggestionIndices.has(idx)) {
+                        btn.classList.add('hidden');
+                    } else {
+                        btn.classList.remove('hidden');
+                    }
+                });
+                ch2SuggestionBtns.forEach((btn, idx) => {
+                    if (usedCh2Indices.has(idx)) {
+                        btn.classList.add('hidden');
+                    } else {
+                        btn.classList.remove('hidden');
+                    }
+                });
+            }
+            if (allCh2Completed && usedCh2Indices.size === 5) {
+                scrollToBottom();
+            } else {
+                chatContainer.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            }
+            messageInput.focus();
+
+            if (recordedLabel) {
+                showToast(`已完成並紀錄最終選項「${recordedLabel}」，請選擇其餘未討論的選項`);
+            } else {
+                showToast('尚未選擇顧問分類標籤，先前未完成的選項已保留並重新顯示');
+            }
+        });
+
+        // 在對話視窗中彈出完成對話後的「理財預算及收支最終評價表情」卡片
+        function appendOverallEvaluationMessage(evalResult, headerLabel = '理財預算及每月收支最終評價') {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'flex items-start space-x-3 message-animate';
+            msgDiv.innerHTML = `
+                <div class="zhi-hui-avatar w-9 h-9 rounded-full overflow-hidden bg-sky-100 border-2 border-orange-300 dark:border-slate-700 shrink-0 mt-0.5 shadow-sm">${currentAvatarHTML}</div>
+                <div class="bg-gradient-to-br from-white to-amber-50/70 dark:from-slate-900 dark:to-slate-800 border-2 border-orange-300 dark:border-amber-600/70 px-4 py-4 rounded-2xl rounded-tl-sm shadow-md text-sm sm:text-base text-slate-800 dark:text-slate-100 max-w-[88%] sm:max-w-[82%] space-y-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="text-xs font-extrabold text-orange-600 dark:text-amber-400 flex items-center gap-1">
+                            <i data-lucide="award" class="w-4 h-4"></i>
+                            <span>${escapeHTML(headerLabel)}</span>
+                        </span>
+                        <span class="${evalResult.badgeClass}">${escapeHTML(evalResult.badge)}</span>
+                    </div>
+                    <div class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 max-w-[260px]">
+                        <div class="w-full h-36 overflow-hidden">${evalResult.avatarHTML}</div>
+                        <div class="px-3 py-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-900 flex items-center gap-1">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-orange-500"></i>
+                            <span>${escapeHTML(evalResult.caption)}</span>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="font-bold text-slate-900 dark:text-white">${escapeHTML(evalResult.title)}</p>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHTML(evalResult.desc)}</p>
+                    </div>
+                    <div class="pt-1">
+                        <button type="button" class="view-budget-summary-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors">
+                            <i data-lucide="table" class="w-3.5 h-3.5"></i>
+                            <span>查看完整理財預算表與每月收支表</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+            messagesWrapper.appendChild(msgDiv);
+            const jumpBtn = msgDiv.querySelector('.view-budget-summary-btn');
+            if (jumpBtn) {
+                jumpBtn.addEventListener('click', () => {
+                    renderBudgetList();
+                    switchTab('budget');
+                });
+            }
+            renderIcons();
+            scrollToBottom();
+        }
+
+        function appendTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typing-indicator';
+            typingDiv.className = 'flex items-start space-x-3 message-animate';
+            typingDiv.innerHTML = `
+                <div class="zhi-hui-avatar w-9 h-9 rounded-full overflow-hidden bg-sky-100 border-2 border-orange-300 dark:border-slate-700 shrink-0 mt-0.5 shadow-sm">${currentAvatarHTML}</div>
+                <div class="bg-white dark:bg-slate-900 border border-orange-200/80 dark:border-slate-800 px-4 py-3.5 rounded-2xl rounded-tl-sm shadow-sm flex items-center space-x-1.5">
+                    <span class="typing-dot w-2 h-2 rounded-full bg-orange-400"></span>
+                    <span class="typing-dot w-2 h-2 rounded-full bg-orange-400"></span>
+                    <span class="typing-dot w-2 h-2 rounded-full bg-orange-400"></span>
+                </div>
+            `;
+            messagesWrapper.appendChild(typingDiv);
+            scrollToBottom();
+        }
+
+        function removeTypingIndicator() {
+            const el = document.getElementById('typing-indicator');
+            if (el) el.remove();
+        }
+
+        function scrollToBottom() {
+            chatContainer.scrollTo({
+                top: chatContainer.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+
+        // ==========================================
+        // 5. 本地書面語智能回覆與表情分類判斷
+        // ==========================================
+        function determineExpressionAndReply(userText) {
+            let exprType = triggeredCategoryByButton;
+            let exprCaption = '';
+
+            if (!exprType) {
+                if (userText.includes('不納入') || userText.includes('兩個都不納入')) {
+                    exprType = 'reject';
+                } else if (userText.includes('暫緩')) {
+                    exprType = 'defer';
+                } else if (userText.includes('納入')) {
+                    exprType = 'approve';
+                }
+            }
+
+            // 特定主題與專屬分類標籤回覆
+            if (userText.includes('1.購買限量遊戲卡($500)與盲盒($500)')) {
+                return {
+                    text: '老實說，我每個月都有花錢買遊戲卡和盲盒，而且每次都很有衝動想多付一點錢，希望抽中更珍貴稀有的款式！🎮🎁\n\n不過如果兩個都買就要 $1,000 了，這對我一年儲蓄 $3,000 去新西蘭遊學團的目標影響很大。顧問同學，你建議我把這項開支分類為「納入理財預算」、「不納入理財預算」還是「暫緩執行」呢？',
+                    exprType: null,
+                    exprCaption: ''
+                };
+            }
+
+            if (userText.includes('2. 與朋友到主題樂園')) {
+                return {
+                    text: '我好想和好朋友一起去主題樂園玩！迪士尼樂園門票大約要 $500，海洋公園大約要 $300。🎢✨\n\n不過朋友其實很隨和體貼，她說「去哪裡都可以，亦不一定去主題樂園」。顧問同學，你覺得我們應該選擇哪一個方案呢？請幫我用下方的顧問分類標籤作決定吧！',
+                    exprType: null,
+                    exprCaption: ''
+                };
+            }
+
+            if (userText.includes('3.買新結他')) {
+                return {
+                    text: '我現在用的結他是爸爸留下的，已經很舊了，而且結他弦都生鏽了，跟朋友夾 band 時彈起來很不方便。🎸\n\n如果可以的話，我真的很想買一個更新、更好的新結他！顧問同學，請用下方的顧問分類標籤幫我決定該怎麼處理結他的預算吧！',
+                    exprType: null,
+                    exprCaption: ''
+                };
+            }
+
+            if (userText.includes('4. 購買籃球鞋')) {
+                return {
+                    text: '打籃球是我最喜歡的運動！其實我打籃球可以繼續穿現有的運動鞋，但為了在球場上有更好的表現，我真的很希望購買一雙專屬的籃球鞋（一般款式約 $500，另外還有一雙款式更美的需要 $1,200）！🏀👟\n\n顧問同學，請用下方的顧問分類標籤幫我決定該怎麼安排這雙籃球鞋的預算吧！',
+                    exprType: null,
+                    exprCaption: ''
+                };
+            }
+
+            if (userText.includes('5.參加訓練班')) {
+                return {
+                    text: '我希望自己能夠更進一步，所以很想參加課外訓練班來提升自己的能力！目前我看中了結他班（$1,000）和籃球班（$1,000）。🎸🏀\n\n如果兩個都參加就要 $2,000 了，顧問同學，請用下方的顧問分類標籤幫我決定該怎麼安排這兩個訓練班的預算吧！',
+                    exprType: null,
+                    exprCaption: ''
+                };
+            }
+
+            // 章節 2：每月收支調整（交通、飲食、購物、其他、捐款）5 個主題與專屬回覆
+            if (userText.includes('1. 交通（假日火炭到沙田逛街車費 $80）')) {
+                return {
+                    text: '我每個月零用錢有 $1,000，但扣掉全部開支後原本每月只儲蓄到 $50（一年才 $600）！🚆\n\n在「交通」方面，我假日經常從火炭搭車到沙田逛街，每月車費大約要 $80。顧問同學，你建議我這項交通開支該怎麼調整呢？',
+                    exprType: null,
+                    exprCaption: ''
+                };
+            }
+
+            if (userText.includes('2. 飲食（珍珠奶茶、零食、下午茶 共$340）')) {
+                return {
+                    text: '在「飲食」方面，我每個月買珍珠奶茶要 $160、零食 $80、下午茶 $100，加起來總共 $340！🧋🍟\n\n雖然我真的很喜歡喝手搖茶飲和吃零食，但也知道這筆開支佔了零用錢三分之一。顧問同學，你建議我怎麼調整飲食開支呢？',
+                    exprType: null,
+                    exprCaption: ''
+                };
+            }
+
+            if (userText.includes('3. 購物（盲盒、文具、服飾、玩具、遊戲 共$460）')) {
+                return {
+                    text: '在「購物」方面，我每月抽新款盲盒（2個）要 $100、新文具 $40、新服飾 $120、玩具 $120、購買遊戲卡 $80，加起來高達 $460！🛍️🎁\n\n每次看到新款盲盒和遊戲卡我都很心動，顧問同學，你建議我該怎麼調整這 $460 的購物支出呢？',
+                    exprType: null,
+                    exprCaption: ''
+                };
+            }
+
+            if (userText.includes('4. 其他（室內運動場館與Band房合租 共$60）')) {
+                return {
+                    text: '在「其他」開支方面，我每個月跟朋友合租室內運動場館要 $30、合租 Band 房練結他也要 $30，總共 $60。🏀🎸\n\n這兩項都是我最重視的運動和夾 band 興趣，顧問同學，你建議我該怎麼處理這 $60 開支呢？',
+                    exprType: null,
+                    exprCaption: ''
+                };
+            }
+
+            if (userText.includes('5. 捐款（賣旗 $10）')) {
+                return {
+                    text: '在「捐款」方面，我每個月遇到賣旗日都會捐出 $10 幫助有需要的人。🎗️💖\n\n雖然金額不多，但顧問同學覺得在儲蓄去新西蘭遊學團期間，這 $10 捐款應該保留還是調整呢？',
+                    exprType: null,
+                    exprCaption: ''
+                };
+            }
+
+            if (userText.startsWith('【交通：')) {
+                if (exprType === 'approve') {
+                    return { text: '太好了！我表示同意！保留假日從火炭到沙田逛街的車費（$80），讓我週末可以繼續和閨蜜輕鬆逛街放鬆，我會從其他地方努力儲錢的！🚆✨', exprType: 'approve', exprCaption: '表示同意 • 保留週末逛街車費' };
+                } else if (exprType === 'defer') {
+                    return { text: '我點頭表示理解！把去沙田逛街的次數減半，或者租用共享單車過去，每月交通費就可以從 $80 減到 $40，既能見朋友又能多儲 $40！🚲👍', exprType: 'defer', exprCaption: '表示理解 • 每月多儲 $40' };
+                } else {
+                    return { text: '唉……不能搭車去沙田逛街，只能改在火炭附近公園相聚，如果步行至沙田在夏天可能很熱很辛苦呢！心裡有點失落也不太情願，不過為了省下全部 $80 車費去新西蘭遊學團，我只好勉強接受吧！😔☀️', exprType: 'reject', exprCaption: '失落 • 夏天步行很熱很辛苦但勉強接受' };
+                }
+            }
+
+            if (userText.startsWith('【飲食：')) {
+                if (exprType === 'approve') {
+                    return { text: '哇！真的可以維持全部 $340 的珍珠奶茶、零食和下午茶嗎？我超級同意！不過我也會提醒自己其他項目要更節省才行！🧋😄', exprType: 'approve', exprCaption: '超級同意 • 保留全部茶飲零食' };
+                } else if (exprType === 'defer') {
+                    return { text: '我明白你的意思，我表示理解！把每星期買珍珠奶茶、零食和下午茶的次數減半，支出從 $340 減到 $170，這樣既能解饞，每個月又能多儲 $170！🥤👍', exprType: 'defer', exprCaption: '表示理解 • 每月多儲 $170' };
+                } else if (userText.includes('全都不必要')) {
+                    return { text: '甚麼？說珍珠奶茶、零食和下午茶「全都不必要」？！我很不滿意這個說法！這些都是我平時和朋友相處的樂趣，大幅減至 $0 實在太嚴格、太不近人情了！雖然為了 $3,000 遊學團目標我沒辦法反駁，但我真的非常不滿！😤💢', exprType: 'reject', exprCaption: '非常不滿 • 認為全都不必要太嚴格' };
+                } else {
+                    return { text: '嗚……以後都要自己帶水壺和吃家裡的茶點，幾乎不能買珍珠奶茶和零食，真的好失落也有點不情願……不過為了 $3,000 遊學團目標，我勉強接受！😢', exprType: 'reject', exprCaption: '失落 • 每月大幅多儲 $280' };
+                }
+            }
+
+            if (userText.startsWith('【購物：')) {
+                if (exprType === 'approve') {
+                    return { text: '太開心了！我完全同意！能夠繼續抽盲盒、買新服飾和玩具真的太棒了，我會努力在其他地方想辦法達成儲蓄目標的！🎁✨', exprType: 'approve', exprCaption: '開心同意 • 保留全部購物樂趣' };
+                } else if (exprType === 'defer') {
+                    return { text: '我點頭表示理解！雖然忍痛停買盲盒、玩具和遊戲卡有點掙扎，但保留必要文具和少量服飾（減至 $140），每個月就能一口氣多儲 $320，這個建議非常合理！🛍️👍', exprType: 'defer', exprCaption: '表示理解 • 每月多儲 $320' };
+                } else if (userText.includes('全都不必要')) {
+                    return { text: '甚麼？連必要文具和日常服飾都說「全都不必要」、要大幅減至 $0？！我很不滿意這個說法！上學也需要買新文具，而且盲盒、新服飾和遊戲都是我平時的樂趣，一口氣全部歸零實在太不近人情了！雖然為了 $3,000 遊學團目標我沒辦法反駁，但我真的非常不滿！😤💢', exprType: 'reject', exprCaption: '非常不滿 • 認為全都不必要太不近人情' };
+                } else {
+                    return { text: '唉……只買 $40 必要文具，盲盒、新衣服、玩具和遊戲全部都不買，心裡真的好不捨也有點不太情願……但為了新西蘭遊學團，我勉強接受這個嚴格計畫吧！😔', exprType: 'reject', exprCaption: '不捨失落 • 每月大幅多儲 $420' };
+                }
+            }
+
+            if (userText.startsWith('【其他：')) {
+                if (exprType === 'approve') {
+                    return { text: '太感謝你了！我非常同意！合租室內運動場館和 Band 房只要 $60，卻能讓我繼續打籃球和跟朋友夾 band，這是我最重視的快樂來源！🏀🎸✨', exprType: 'approve', exprCaption: '非常同意 • 守護最重要興趣' };
+                } else if (exprType === 'defer') {
+                    return { text: '我表示理解！把場地合租次數減半（減至 $30），既能繼續和朋友練習，又能每個月再多存 $30，我願意配合！👍', exprType: 'defer', exprCaption: '表示理解 • 每月多儲 $30' };
+                } else {
+                    return { text: '甚麼？！竟然要我直接「取消活動（減至 $0）」？！我對此極為不滿！打籃球和跟朋友夾 band 是我最重視的興趣，而且一個月合租才 $60 並不多，要我完全放棄興趣實在太過分、太不合理了！雖然為了 $3,000 遊學團目標我無話可說，但我真的極度不滿意！😠💢', exprType: 'reject', exprCaption: '極為不滿 • 強烈反對取消最重視的興趣活動' };
+                }
+            }
+
+            if (userText.startsWith('【捐款：')) {
+                if (exprType === 'approve') {
+                    return { text: '我非常同意！每月賣旗捐款只要 $10，既不會影響我的儲蓄大計，又能繼續幫助社會上有需要的人，很有意義！💖✨', exprType: 'approve', exprCaption: '非常同意 • 保留每月行善' };
+                } else if (exprType === 'defer') {
+                    return { text: '這個主意真好，我表示理解！暫時省下 $10 零用錢，改為參加學校或社區的義工服務去幫助別人，一樣充滿愛心！🤝😊', exprType: 'defer', exprCaption: '表示理解 • 改當義工服務' };
+                } else {
+                    return { text: '雖然只是 $10，但不能在賣旗日捐款心裡還是有一點點失落，不過為了集中每一分錢完成遊學團目標，我勉強接受吧。😔', exprType: 'reject', exprCaption: '小失落 • 暫停賣旗捐款' };
+                }
+            }
+
+            // 通用章節 1 顧問分類標籤回覆
+            if (exprType === 'approve') {
+                return {
+                    text: '太好了！我非常開心地表示同意！相信你一定有好方法讓我完成一年儲蓄 $3,000 去新西蘭遊學團的目標，我會更加努力的！✨😄',
+                    exprType: 'approve',
+                    exprCaption: '開心同意 • 相信顧問有好方法完成目標'
+                };
+            } else if (exprType === 'defer') {
+                return {
+                    text: '我點頭表示理解！為了實現一年儲蓄 $3,000 去新西蘭遊學團的目標，這個項目就先暫緩執行，等儲夠旅費再考慮吧！👍',
+                    exprType: 'defer',
+                    exprCaption: '認真理解 • 先暫緩執行以達成目標'
+                };
+            } else if (exprType === 'reject') {
+                return {
+                    text: '唉……聽說不納入理財預算，心裡真的有點失落也不太情願，不過為了實現一年儲蓄 $3,000 去新西蘭遊學團的目標，我最後只好勉強接受吧……😔',
+                    exprType: 'reject',
+                    exprCaption: '失落不捨 • 為了目標勉強接受'
+                };
+            }
+
+            return {
+                text: '謝謝顧問同學的建議！我會認真記住你的理財方法，兼顧我的興趣和一年儲蓄 $3,000 去新西蘭遊學團的目標！🏀🎸',
+                exprType: null,
+                exprCaption: ''
+            };
+        }
+
+        // ==========================================
+        // 6. 發送訊息與呼叫 Gemini API
+        // ==========================================
+        async function handleSendMessage() {
+            const rawText = messageInput.value.trim();
+            if (!rawText || isGenerating) return;
+
+            isGenerating = true;
+            sendBtn.disabled = true;
+
+            // 若有分類前綴，自動記錄最終選項
+            const prefixMatch = rawText.match(/^【([^】]+)】\s*(.*)$/);
+            if (prefixMatch) {
+                const label = prefixMatch[1];
+                const detail = prefixMatch[2].trim() || lastSelectedTopicDetail || label;
+                recordFinalDecision(label, detail);
+                syncChapter2DecisionToMonthlySheet(label);
+                if (activeSuggestionIndex !== null) {
+                    usedSuggestionIndices.add(activeSuggestionIndex);
+                    activeSuggestionIndex = null;
+                }
+                if (activeCh2Index !== null) {
+                    usedCh2Indices.add(activeCh2Index);
+                    activeCh2Index = null;
+                }
+                updateChapter2LockState();
+            }
+
+            appendUserMessage(rawText);
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+
+            chatHistory.push({ role: 'user', parts: [{ text: rawText }] });
+            appendTypingIndicator();
+
+            // 決定本地表情與備援回覆
+            const localOutcome = determineExpressionAndReply(rawText);
+
+            try {
+                if (!apiKey) {
+                    // 無外部 API Key 時，使用內建精緻小五書面語角色引擎
+                    await new Promise(resolve => setTimeout(resolve, 450));
+                    removeTypingIndicator();
+                    appendBotMessage(localOutcome.text, localOutcome.exprType, localOutcome.exprCaption);
+                    chatHistory.push({ role: 'model', parts: [{ text: localOutcome.text }] });
+                } else {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            systemInstruction: { parts: [{ text: systemInstruction }] },
+                            contents: chatHistory
+                        })
+                    });
+                    if (!response.ok) throw new Error('API Error');
+                    const data = await response.json();
+                    const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || localOutcome.text;
+                    removeTypingIndicator();
+                    appendBotMessage(replyText, localOutcome.exprType, localOutcome.exprCaption);
+                    chatHistory.push({ role: 'model', parts: [{ text: replyText }] });
+                }
+            } catch (err) {
+                removeTypingIndicator();
+                appendBotMessage(localOutcome.text, localOutcome.exprType, localOutcome.exprCaption);
+                chatHistory.push({ role: 'model', parts: [{ text: localOutcome.text }] });
+            } finally {
+                triggeredCategoryByButton = null;
+                isGenerating = false;
+                sendBtn.disabled = messageInput.value.trim().length === 0;
+            }
+        }
+
+        // ==========================================
+        // 7. 清除對話紀錄確認視窗
+        // ==========================================
+        clearChatBtn.addEventListener('click', () => {
+            confirmModal.classList.remove('hidden');
+            confirmModal.classList.add('flex');
+        });
+
+        cancelClearBtn.addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+        });
+
+        confirmClearBtn.addEventListener('click', () => {
+            chatHistory = [];
+            usedSuggestionIndices.clear();
+            activeSuggestionIndex = null;
+            usedCh2Indices.clear();
+            activeCh2Index = null;
+            monthlyExpenses = JSON.parse(JSON.stringify(initialMonthlyExpenses));
+            finalDecisionRecords = [];
+            finalDecisionBar.classList.add('hidden');
+            triggeredCategoryByButton = null;
+            lastSelectedCategoryLabel = null;
+            lastSelectedTopicDetail = '';
+
+            // 保留歡迎畫面並移除所有動態新增的訊息
+            Array.from(messagesWrapper.children).forEach(child => {
+                if (child.id !== 'welcome-screen') {
+                    child.remove();
+                }
+            });
+
+            // 恢復所有快速建議按鈕
+            welcomeScreen.classList.remove('hidden');
+            const suggestionArea = welcomeScreen.querySelector('.pl-0');
+            if (suggestionArea) suggestionArea.classList.remove('hidden');
+            suggestionBtns.forEach(btn => btn.classList.remove('hidden'));
+            ch2SuggestionBtns.forEach(btn => btn.classList.remove('hidden'));
+
+            hideAllCategoryChipGroups();
+            defaultCategoryChips.classList.remove('hidden');
+            updateChapter2LockState();
+
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+            renderBudgetList();
+            showToast('已清除所有對話紀錄並重設選項');
+        });
+
+        // 新增理財預算項目表單提交事件
+        if (addBudgetForm) {
+            addBudgetForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = budgetItemNameInput.value.trim();
+                const amount = Number(budgetItemAmountInput.value);
+                const note = budgetItemNoteInput.value.trim();
+                if (!name || isNaN(amount) || amount < 0) return;
+
+                budgetedItems.push({
+                    id: 'budget-' + Date.now(),
+                    name,
+                    amount,
+                    category: '手動納入理財預算',
+                    note
+                });
+                budgetItemNameInput.value = '';
+                budgetItemAmountInput.value = '';
+                budgetItemNoteInput.value = '';
+                renderBudgetList();
+                showToast(`已將「${name}」加入理財預算清單`);
+            });
+        }
+
+        // 查看章節2每月收支表按鈕事件
+        if (generateMonthlySheetBtn) {
+            generateMonthlySheetBtn.addEventListener('click', () => {
+                renderBudgetList();
+                switchTab('budget');
+                showToast('已開啟理財預算表與章節 2 每月收支表');
+            });
+        }
+
+        // 頁面載入時初始化預算表、每月收支表與章節 2 鎖定狀態
+        renderBudgetList();
+        updateChapter2LockState();
+    </script>
+</body>
+</html>
